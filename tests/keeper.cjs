@@ -26,6 +26,14 @@ function start(...ids){
  endTurn(g);assert(b.hand.includes("spike")&&b.hand.includes("roar+"));
  cast("spike");assert.equal(f.hp,475)
 }
+for(const [id,block,reflect] of [["brace",8,2],["brace+",9,4]]){
+ const {g,b,f,cast}=start(id);f.moves=[{atk:3,times:2}];
+ cast(id);
+ assert.deepEqual([b.energy,b.block,b.spent,b.out,b.discard],[3,block,1,[id],[]]);
+ endTurn(g);
+ assert.equal(f.hp,500-2*reflect);
+ assert.equal(b.retaliate,0)
+}
 for(const energy of [0,3]){
  const {b,f,cast}=start("crossGuard+");b.energy=energy;cast("crossGuard+");
  assert.deepEqual([b.energy,b.str,f.vul],[0,energy+1,energy+1]);

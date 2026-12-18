@@ -115,7 +115,7 @@ setCards("neutral",2,[
 setCards("keeper",0,[
  ["redEdge","血刃",50,1,{pay:2,hit:15},{hit:20}],
  ["oath","歃血",51,0,{pay:2,draw:2,exhaust:true},{draw:3}],
- ["brace","缠腕",52,0,{block:8,retaliate:2},{block:9,retaliate:4}],
+ ["brace","缠腕",52,0,{block:8,retaliate:2,exhaust:true},{block:9,retaliate:4}],
  ["hook","钩锁",53,1,{hit:8,vulBonus:6},{hit:11,vulBonus:8}],
  ["follow","追斩",54,1,{hit:8,comboHit:6},{hit:11,comboHit:8}],
  ["rivets","钉射",55,1,{hit:4,spikes:2},{hit:7}],
