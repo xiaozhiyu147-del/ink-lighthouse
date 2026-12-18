@@ -107,21 +107,44 @@ const frames=[
 ];
 // These sheets are indexed by name to preserve the battle rules in older saves.
 const bestiaryNames=["山脊狼王","幼狼","棘背狼","雾哨","拦路贼","蝙蝠","月哨","赤羽决斗士","碎瓷蟹","护航铁螯","潮灯","电光水母","潮底灯","灯笼水母","缚潮女巫","鱼市恶霸","扛锚手","拖锚船长","铜鸟","逆羽","上弦鸟","左旋发条","右旋发条","猫头鹰","吞书者","黄铜审判官","锈钟","倒走的钟","暮钟裁决者","孢子兵","草尖射手","橡木卫兵","棘巢猎手","河豚护卫","墨汁画师","乌墨学徒","浪尖哨兵","齿轮犬","活页咒典","炉火童子","持耙鼠兵","草叉手","长枪鼠将","扑击手","鼠骑队长","滚刀车","脱粒机","磨坊齿轮","谷仓门卫","荆轮","铁齿收割王","打谷机","掷石鸦","麦田暗哨","稻草使者","麦垛黑爵","榛子卫兵","荆冠卫士","盾果骑士","嫩枝剑士","橡木圣骑","花冠近卫","迷香蛾","花间信使","毒粉散播者","树梢扑翼","夜香蝶后","荆背獠牙","花丛伏兵","藤蔓幼猪","绯红獠牙","蔷薇公爵","甲板炮兵","红嘴号手","掌旗鹦鹉","狙击炮手","红羽炮长","桅顶哨兵","独眼鲨","绳索水手","巡舱刀手","破船刀客","黑潮大副","提火桶","双管火桶","重桶护卫","铁钉炸桶","爆破手","王庭长枪","贝壳伏兵","浮光守卫","珍珠骑士","宝珠守望","幻音海马","深海歌者","吹泡手","金鳍吹奏者","颂潮乐师","涌潮号手","斑斓重钳","浅滩护卫","断刃螯虾","毒刺龙虾","铁钳将军"];
-const nightmareFrames=[
- [0,0,328,356],[330,0,407,352],[755,0,300,357],
- [0,362,376,346],[380,353,305,358],[690,358,396,351],
- [0,710,326,352],[322,712,421,348],[750,710,323,349],
- [0,1065,380,383],[384,1065,316,383],[689,1065,397,383],
- [49,0,260,340],[317,0,408,340],[743,0,350,340],
- [0,348,398,339],[400,347,320,339],[652,345,441,343],
- [0,688,291,388],[292,691,437,384],[771,689,322,391],
- [0,1097,372,342],[375,1097,331,342],[705,1097,388,342]
-];
+let wonderSerial=0;
 function darkSprite(id,action){
- const off=id*2+action,[x,y,w,h]=nightmareFrames[off],sheet=id<6?1:2,W=sheet===1?1086:1093,H=sheet===1?1448:1439;
- const scale=98/Math.max(h,w/(action?1.28:1));
- const edge=({4:"0 0,100% 0,100% 100%,0 100%",16:"0 0,80% 0,79% 59%,100% 100%,0 100%",17:"0 0,100% 0,100% 100%,22% 100%,22% 56%,0 51%",11:"0 0,100% 0,100% 100%,4% 100%,0 65%"})[off];
- return '<i class="sprite nightmare'+sheet+'" style="width:'+w*scale+'%;height:'+h*scale+'%;background-size:'+W*100/w+'% '+H*100/h+'%;background-position:'+x*100/(W-w)+'% '+y*100/(H-h)+'%;'+(edge?'clip-path:polygon('+edge+')':'')+'"></i>'
+ const ink="#262236",gold="#f3b951",bone="#fff0c9",berry="#b13f59",sea="#389695",night="#474573",leaf="#497967";
+ const path=(d,c="none",w=3)=>'<path d="'+d+'" fill="'+c+'" stroke-width="'+w+'"/>',dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+ const group=(tr,s)=>'<g transform="'+tr+'">'+s+'</g>';
+ const fan=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join("");
+ const pair=fn=>fn+group("translate(200 0) scale(-1 1)",fn);
+ const gem=(x,y,r,c)=>path("M"+x+" "+(y-r)+"l"+r*.65+" "+r+" -"+r*.65+" "+r+" -"+r*.65+" -"+r+"Z",c);
+ const dial=(x,y,r)=>dot(x,y,r,gold)+dot(x,y,r*.85,bone)+fan(12,j=>group("rotate("+30*j+" "+x+" "+y+")",path("M"+x+" "+(y-r*.82)+"v"+r*.15,ink,2)))+path("M"+x+" "+(y-r*.62)+"v"+r*.62+"l-"+r*.52+" "+r*.3);
+ const petals=(x,y,n,r,c)=>group("translate("+x+" "+y+")",fan(n,j=>group("rotate("+360*j/n+")",path("M0 0Q-"+r*.7+" -"+r*.8+" 0 -"+r+"Q"+r*.7+" -"+r*.8+" 0 0",c,2)))+dot(0,0,r*.29,gold));
+ const sway=action?14:0;
+ const tendrils=(c,n)=>fan(n,j=>group("translate("+(46+j*108/(n-1))+" 0)",path("M0 94q"+(24-j*6-sway)+" 29 -10 53t-6 "+(24+j%3*6),ink,10)+path("M0 94q"+(24-j*6-sway)+" 29 -10 53t-6 "+(24+j%3*6),c,5)+gem(-16,172+j%3*6,6,gold)));
+ const legs=pair(fan(3,j=>group("rotate("+(-15+j*17+sway)+" 90 107)",path("M91 110L"+(40-j*9)+" 56 7 161 42 78 86 123Z",j%2?berry:night)+dot(37-j*8,67,5,gold))));
+ const crown=path("M70 57L61 23 87 42 100 8 111 42 140 21 131 57Z",gold)+gem(100,41,9,berry);
+ const bell=path("M37 139Q65 122 61 79Q61 38 100 39Q140 40 140 84Q135 109 164 139Z",night)+path("M57 81Q97 92 143 81M50 121Q96 135 152 121",gold,5)+path("M36 139Q100 127 164 139Q103 171 36 139Z",ink)+dot(100,153,13,gold);
+ let body="";
+ switch(id){
+ case 0:
+   body=legs+path("M99 20Q39 19 54 89L99 165Q178 70 137 36Z",night)+pair(path("M100 32L65 64 100 130M100 34V133M69 52Q91 79 100 53M59 80Q84 105 100 77M76 111Q94 122 100 105","none",2).replace('fill="none"','stroke="#fce0a2"'))+crown+gem(100,89,24,berry)+gem(100,89,11,bone)+dot(100,160,10,bone);break;
+ case 1:
+   body=pair(fan(5,j=>group("rotate("+j*12+" 94 141)",path("M100 148Q36 96 38 13Q51 64 89 75Z",j%2?gold:bone))))+path("M29 168Q81 47 113 23L70 171Z",leaf)+path("M27 56Q77 -24 175 56Q88 24 58 89Z",berry)+dial(100,104,34)+pair(path("M98 141L50 183 94 164Z",gold));break;
+ case 2:
+   body=pair(path("M88 92L40 178 57 181 92 137 85 189 97 180 104 115Z",night)+path("M88 92L44 60 16 21 35 36 31 8 45 40 65 57 60 14 77 49 94 69Z",leaf)+petals(37,40,6,20,berry)+petals(71,27,5,14,bone))+path("M48 91Q100 40 152 91L120 145 80 145Z",leaf)+petals(100,99,9,49,bone)+gem(100,99,18,berry);break;
+ case 3:body=tendrils(sea,7)+path("M16 96Q23 41 100 15Q171 34 184 96Q139 142 16 96Z",sea)+pair(path("M100 16Q47 39 54 105L100 90Z",night))+fan(5,j=>dot(43+j*28,97,8,bone))+gem(100,57,32,gold);break;
+ case 4:body=tendrils(night,6)+path("M14 99Q56 134 188 86L147 139 62 146Z",berry)+path("M102 114V7M57 109V26M149 93V38","none",6)+fan(3,j=>group("translate("+(12+j*46)+" "+(j===1?0:17)+")",path("M43 16Q4 40 0 84L55 82Q34 54 43 16Z",night)+gem(28,61,12,gold)))+fan(5,j=>dot(66+19*j,123-j*2,5,gold));break;
+ case 5:body=tendrils(berry,5)+fan(9,j=>group("rotate("+(j-4)*19+" 100 134)",path("M100 135Q61 65 100 15Q138 57 100 135Z",j%2?berry:bone)))+dot(100,94,37,sea)+dot(91,83,21,bone)+path("M28 123Q83 202 172 122Q91 144 28 123Z",gold);break;
+ case 6:body=legs+path("M44 158L51 77 73 62 60 14H88L98 47 114 14H144L131 70 157 151Z",berry)+path("M38 155H160L141 178H60Z",night)+dot(98,106,40,ink)+group("translate(54 57) scale(.9)",sigil(3))+pair(path("M50 92L21 66 12 115 43 144Z",gold));break;
+ case 7:body=fan(13,j=>group("translate("+(174-12*j)+" "+(122+33*Math.sin(j*.47)-j*3)+") rotate("+(-j*5)+")",path("M0 21L-23 -16 1 -6 23 -17 16 16Z",j%3?bone:berry)+path("M0 -6V19M6 0L16 -6","none",1.6)))+path("M45 62L1 86 46 89 16 112 71 94 74 49 111 16 53 40Z",night)+gem(53,65,10,gold);break;
+ case 8:body=pair(path("M99 69Q14 9 20 52L48 81 8 73 57 114 25 127 86 141Z",night))+path("M50 183L100 42 147 187 100 165Z",berry)+dial(100,78,57)+gem(100,151,33,gold);break;
+ case 9:body=pair(path("M65 95Q8 73 39 14Q-4 103 57 171L40 186 86 164Z",berry))+bell+crown+gem(100,102,16,gold);break;
+ case 10:body=tendrils(sea,4)+path("M183 42Q152 126 110 96Q78 76 124 58Q172 43 172 124Q132 196 81 129L26 90 15 16Q68 78 102 106Q158 157 144 98Z",gold)+path("M13 14Q-2 86 56 105Q70 39 13 14Z",night)+dot(135,80,11,bone);break;
+ case 11:body=pair(path("M98 86Q8 142 32 179L87 130 71 182 103 159Z",leaf))+petals(100,85,12,77,berry)+petals(100,85,8,53,gold)+petals(100,85,6,34,berry)+gem(100,85,17,bone);break
+ }
+ const uid="wonder"+(++wonderSerial);
+ const texture='<defs><filter id="'+uid+'" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feTurbulence baseFrequency=".07" numOctaves="3" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="3.6" xChannelSelector="R" yChannelSelector="G" result="rough"/><feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="2"/><feColorMatrix type="saturate" values="0"/><feComposite in2="rough" operator="in"/><feBlend in2="rough" mode="soft-light"/></filter><pattern id="'+uid+'h" width="5" height="7" patternTransform="rotate(33)" patternUnits="userSpaceOnUse"><path d="M0 1V7" stroke="#261837" stroke-width="1.25"/></pattern></defs>';
+ const shade=body.replace(/fill="(?!none)[^"]+"/g,'fill="url(#'+uid+'h)"').replace(/stroke-width="[\d.]+"/g,'stroke-width="0.6"');
+ body='<g filter="url(#'+uid+')">'+body+'<g opacity=".33" transform="translate(1.25 1)">'+shade+'</g></g>';
+ return '<svg class="sprite wonder" viewBox="0 0 200 200" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'+texture+group(action?"translate(-13 16) rotate(-12 100 110)":"translate(0 0)",body)+'</svg>'
 }
 function monsterSprite(f,action=0){
  if(f.name==="暮钟裁决者")return darkSprite(9,action);
@@ -145,7 +168,36 @@ function sprite(n,action=0){
  const scale=100/Math.max(...artBox[n][0].slice(2));
  return `<i class="sprite sheet${Math.floor(n/3)}" style="width:${w*scale}%;height:${h*scale}%;background-size:${102400/w}% ${153600/h}%;background-position:${x*100/(1024-w)}% ${y*100/(1536-h)}%"></i>`
 }
+// Small ink illustrations shared by the story cards and the larger stage puppets.
+function sigil(i){
+ const ink="#282038",pale="#fff2c8",gold="#ffc34c",red="#ee7249",blue="#5cbebb",violet="#9272b6";
+ const p=(d,c="none")=>'<path d="'+d+'" fill="'+c+'"/>',o=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
+ const ring=(n,shape)=>Array.from({length:n},(_,k)=>'<g transform="rotate('+360*k/n+' 50 50)">'+shape+'</g>').join("");
+ const shard=p("M50 49Q32 22 50 5Q66 28 50 49",violet)+p("M50 43V16");
+ const art=[
+ p("M50 68Q23 77 52 81T33 94M21 81Q7 78 12 70M70 65Q88 58 90 39")+p("M48 5L85 28 50 71 16 32Z",red)+p("M48 5L50 71 16 32 85 28Z",gold)+p("M36 69L27 61 23 75Z",blue),
+ ring(6,p("M36 9L51 2 65 10V26L51 34 36 26Z",gold))+p("M17 31L50 23 83 32Q84 72 50 92Q15 78 17 31Z",blue)+p("M50 30V82Q25 64 26 39Z",pale),
+ ring(5,p("M50 33L39 5 51 16 61 5Z",gold))+o(50,50,28,ink)+p("M50 19L57 43 80 50 58 58 50 81 43 57 23 50 42 42Z",gold),
+ p("M47 90Q5 78 25 34L40 47Q55 31 49 4Q90 40 78 70Q68 94 47 90Z",red)+p("M43 89Q26 74 55 41Q49 61 66 65Q67 88 43 89",gold)+p("M9 72L91 52M15 87L88 69"),
+ p("M9 51Q30 10 74 43L91 23 87 76 74 55Q24 88 9 51Z",blue)+p("M30 32L53 14 65 35M27 69L57 83 66 61M36 33L52 63 62 38 74 55",pale)+o(25,48,4,ink),
+ p("M8 78L66 18 68 6 90 28 76 31 24 90Z",pale)+p("M21 66L38 81M55 27L70 41M70 57Q77 73 89 55M79 63V41L92 35",gold)+[34,44,54].map(x=>o(x,101-x,3,ink)).join(""),
+ p("M7 33L78 13 93 66 21 87Z",pale)+p("M7 33L59 56 78 13M20 86L43 50M69 36L92 66")+o(56,53,10,red)+p("M14 7L5 20M39 6L32 16M79 80L72 92"),
+ o(50,17,12,gold)+o(50,17,5,ink)+p("M44 28V70L23 59 31 50 5 46 12 74 17 66 50 94 84 65 89 73 95 45 70 51 78 59 56 70V28Z",blue)+p("M22 31H78V41H22Z",gold),
+ o(50,50,39,ink)+p("M33 20L60 40 48 53 64 65Q32 57 48 82Q19 63 45 57L33 45 49 35Z",pale)+p("M17 61L81 26",gold),
+ p("M44 6H55L59 59 87 46Q82 84 50 95Q16 80 11 45L42 60Z",blue)+p("M15 53Q48 101 84 54L50 94Z",pale)+o(50,62,10,gold),
+ ring(9,shard)+o(50,50,24,gold)+o(55,46,20,ink),
+ p("M20 8L78 14 86 91 14 78Z",red)+p("M28 4L80 16 69 81 11 68Z",pale)+p("M36 19L66 26M33 30L63 37M29 41L50 46M43 75L83 25 84 49Z",blue),
+ ring(6,p("M50 50V7M39 15L50 27 61 15M36 29L50 42 64 29"))+o(50,50,10,blue),
+ ring(8,p("M40 27V9H60V27Z",red))+o(50,50,30,violet)+o(50,50,15,pale)+p("M63 6L43 33 55 54 37 92"),
+ p("M8 45Q29 3 69 19T74 80Q31 99 25 61Q21 25 63 32Q91 45 63 65Q39 77 39 51Q43 39 57 49",blue),
+ ring(4,p("M49 52L30 19 49 5 66 26Z",violet)+p("M49 7L50 46 34 20",pale)),
+ p("M11 18L46 33V8L69 37 94 28 75 61 90 82 54 69 36 95 29 70 7 72 23 48Z",violet)+p("M24 49H38L44 31 55 71 62 51H81"),
+ o(50,50,42,violet)+o(50,50,33,pale)+p("M50 23V51L25 67M36 9L63 32 54 47 71 72 59 92")
+ ];
+ return '<g stroke="'+ink+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+art[i]+'</g>'
+}
 function drawing(id){
+ if(id>=200)return '<svg class="drawing astral" viewBox="0 0 100 100">'+sigil(id-200)+'</svg>';
  if(id>=50){
    const n=id-50;
    return '<i class="drawing sketchArt deckArt'+Math.floor(n/16)+'" style="background-position:'+n%4*100/3+'% '+(Math.floor(n/4)%4)*100/3+'%"></i>'
@@ -299,13 +351,15 @@ function intention(b,f){
  (m.block?'<span class="ice">'+icon('shield')+m.block+'</span>':'')+
  (m.str?'<span>'+icon('up')+m.str+'</span>':'')+(negative?'<small>'+negative+'</small>':'')+'</div>'
 }
-function tags(s,b){
- return Object.entries(statuses).filter(([k])=>s[k]&&(k!=="shell"||s.shellReady)).map(([k,[name,help]])=>`<button data-act="states" data-tip="${name} · ${help}" class="mark ${bad.includes(k)?"bad":""} ${k}">${name} <b>${k==="clock"?s.ticks+"/":k==="overheat"||k==="slow"?Math.min(b.used,s[k])+"/":k==="bloom"?Math.min(2,s.hitsTaken||0)+"/2 · 回复 ":""}${s[k]}</b></button>`).join("")
+function tags(s,b,hp){
+ return Object.entries(statuses).filter(([k])=>s[k]&&(k!=="shell"||s.shellReady)).map(([k,[name,help]])=>`<button data-act="states" data-tip="${name} · ${help}" class="mark ${bad.includes(k)?"bad":""} ${k}">${name} <b>${k==="clock"?s.ticks+"/":k==="overheat"||k==="slow"?Math.min(b.used,s[k])+"/":k==="bloom"?Math.min(2,s.hitsTaken||0)+"/2 · 回复 ":""}${s[k]}</b>${k==="poison"&&hp>0?(hp<=s[k]?" · 致命":" → "+(hp-s[k])+" 血"):""}</button>`).join("")
 }
 function unitHUD(b,f,i,hp=g.hp){
  const hero=i<0,unit=hero?{hp,max:g.max}:f,s=hero?b:f;
+ const toxic=Math.min(unit.hp,s.poison||0);
+ const segment=toxic?'<i class="poisonLoss" style="left:'+100*(unit.hp-toxic)/unit.max+'%;width:'+100*toxic/unit.max+'%"></i>':"";
  return `<div class="unitname">${hero?currentHero().name:f.name}</div>
- <div class="bar">${s.block?'<strong>'+icon("shield")+s.block+'</strong>':""}<div style="width:${100*unit.hp/unit.max}%"></div><span>${unit.hp} / ${unit.max}</span></div><div class="tags">${tags(s,b)}</div>`
+ <div class="bar">${s.block?'<strong>'+icon("shield")+s.block+'</strong>':""}<div style="width:${100*unit.hp/unit.max}%"></div>${segment}<span>${unit.hp} / ${unit.max}</span></div><div class="tags">${tags(s,b,unit.hp)}</div>`
 }
 const magicGroups=[
  ["cog","#ffb540","quiver toothed thorn backlash keep"],
@@ -487,14 +541,21 @@ function cardLibrary(){
 }
 
 let archiveTab=0,archiveReturn="";
-const specialIds=["bash","spike","cut","guard","crash","stars","shine","scar","debt","daze","burn"];
-const specialOrigins=["守灯人普通攻击 · 伤害增加当前格挡值","由添炭、钉射、钉匣等牌生成","两位角色的初始牌","两位角色的初始牌","守灯人初始牌","观星师初始牌","观星师初始牌","进阶 10 起的初始诅咒","事件或血印契据","敌人行动造成","敌人行动或囚火笼"];
+const specialIds=tales.map(t=>t[4]);
+const curseIds=["scar","debt",...burdens.map(t=>t[0])];
+function originText(id){
+ const i=specialIds.indexOf(id);
+ if(i>=0)return "第"+(eventAct(i+27))+"幕 · "+tales[i][0];
+ if(id==="scar")return "进阶 10 起的初始牌";
+ if(id==="debt")return "事件或血印契据";
+ return tales.filter(t=>burdens[t[8]][0]===id).map(t=>t[0]).join("、")
+}
 function archiveBook(){
  const sampleRun=g.act?g:{...g,hp:80,max:80,deck:heroes[g.hero].deck,gold:99,pot:[],relic:[]};
  const scenes=events(sampleRun),isGear=archiveTab===0,isPotion=archiveTab===1;
- const labels=["遗物 "+Object.keys(relics).length,"药水 "+Object.keys(potions).length,"特殊牌 "+specialIds.length,"事件 "+scenes.length];
+ const labels=["遗物 "+Object.keys(relics).length,"药水 "+Object.keys(potions).length,"特殊牌 "+specialIds.length,"事件 "+scenes.length,"诅咒 "+curseIds.length];
  const tabs=labels.map((n,i)=>button("archiveTab",n,i,false,i===archiveTab?"primary":"")).join("");
- const types=isGear?["全部类别","初始","普通","罕见","稀有","首领"]:isPotion?["全部目标","自己","单个敌人","全体敌人"]:archiveTab===2?["全部类型","攻击","技能","诅咒","状态"]:["全部区域","通用","第一幕","第二幕","第三幕"];
+ const types=isGear?["全部类别","初始","普通","罕见","稀有","首领"]:isPotion?["全部目标","自己","单个敌人","全体敌人"]:archiveTab===2?["全部类型","攻击","技能","能力"]:archiveTab===4?["全部诅咒","可移除","不可移除"]:["全部区域","通用","第一幕","第二幕","第三幕"];
  const select=(id,list)=>'<select aria-label="'+list[0]+'" id="'+id+'">'+list.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join("")+'</select>';
  const filter='<input type="search" id="findItem" aria-label="搜索图鉴" placeholder="搜名称或效果">'+select("itemType",types)+(isGear?select("itemHero",["全部角色","通用","守灯人专属","观星师专属"]):"")+(g.act&&archiveTab<2?'<label><input type="checkbox" id="owned">本局持有</label>':"");
  const records=[];
@@ -510,12 +571,12 @@ function archiveBook(){
      const kind=isGear?relicName(k)+" · "+(owner<0?"通用":Object.values(heroes)[owner].name):types[type];
      write(type,owner+2,count,'<div class="artifact">'+(isGear?itemIcon(k):bottle(k))+'</div><div><small>'+kind+'</small>'+(count?'<em>持有'+(isGear?"":" ×"+count)+'</em>':"")+'<h3>'+name+'</h3><p>'+effect+'</p></div>')
    }
- }else if(archiveTab===2){
-   specialIds.forEach((id,i)=>write(types.indexOf(Cards[id].type),0,0,card(id,i)+'<p>'+specialOrigins[i]+'</p>'))
+  }else if(archiveTab===2||archiveTab===4){
+   (archiveTab===2?specialIds:curseIds).forEach((id,i)=>write(archiveTab===2?types.indexOf(Cards[id].type):id==="scar"?2:1,0,0,card(id,i)+'<p>'+originText(id)+'</p>'))
  }else{
    scenes.forEach(([name,story,opts],i)=>write(eventAct(i)+1,0,0,'<div><small>'+types[eventAct(i)+1]+'</small><h3>'+name+'</h3><p>'+story+'</p><ul>'+opts.map(([label])=>'<li>'+label+'</li>').join("")+'</ul></div>'))
  }
- return panel("遗物与药水图鉴","",'<div class="archiveTabs">'+tabs+'</div><div class="archiveSearch">'+filter+'</div><div class="archiveList pane'+archiveTab+'">'+records.join("")+'</div><div class="archiveFoot"><small id="matched" aria-live="polite">共 '+records.length+' 项</small>'+button("archiveClear","清除筛选")+button("close","返回")+'</div>',"archiveBook")
+ return panel("奇遇与物品图鉴","",'<div class="archiveTabs">'+tabs+'</div><div class="archiveSearch">'+filter+'</div><div class="archiveList pane'+(archiveTab===4?2:archiveTab)+'">'+records.join("")+'</div><div class="archiveFoot"><small id="matched" aria-live="polite">共 '+records.length+' 项</small>'+button("archiveClear","清除筛选")+button("close","返回")+'</div>',"archiveBook")
 }
 function searchBook(){
  const area=$(".archiveList"),query=$("#findItem").value.trim().replaceAll(" ","");
@@ -533,7 +594,7 @@ function cover(){
  const tabs=Object.values(heroes).map((v,i)=>`<button data-act="hero" data-i="${i}" aria-pressed="${v===h}">${icon(relics[v.relic][2])} ${v.name}</button>`).join("");
  return `<div class="cover"><div class="title"><h1>烬灯塔</h1><div>${h.name}的冒险手记</div></div><div class="traveller">${sprite(h.art)}</div>
  <div class="entry paper"><div class="heroTabs">${tabs}</div><div class="relicName">${r[0]}</div><div class="starter">${r[1]}</div><div class="trait">${h.trait}</div>
- <div class="indexLinks"><button class="previewDeck" data-act="starters">初始牌组</button><button class="previewDeck" data-act="library">职业图鉴</button><button class="previewDeck" data-act="guide">怪物图鉴</button><button class="previewDeck" data-act="archive">遗物与药水</button></div>
+ <div class="indexLinks"><button class="previewDeck" data-act="starters">初始牌组</button><button class="previewDeck" data-act="library">职业图鉴</button><button class="previewDeck" data-act="guide">怪物图鉴</button><button class="previewDeck" data-act="archive">奇遇与物品图鉴</button></div>
  <div class="choose"><button data-act="lower" aria-label="降低进阶">‹</button><button data-act="levels">${pending?"进阶 "+pending:"标准模式"} ${medals().includes(pending)?icon("check"):icon("up")}</button><button data-act="raise" aria-label="提高进阶">›</button></div>
  <p>${levels[pending]}</p>${primary("start","开始登塔")}<button data-act="levels" class="link">查看全部 20 级进阶</button>　<button data-act="history" class="link">历史记录</button></div></div>`
 }
@@ -560,7 +621,9 @@ function view(){
  case "royal":return panel("首领遗物","选择一件带入下一幕。注意有些遗物会限制后续选择。",'<div class="choices">'+g.kings.map((k,i)=>button("royal",itemIcon(k)+relics[k][0]+"<small>"+relics[k][1]+"</small>",i)).join("")+'</div>'+button("royal","跳过",-1));
  case "event":{
   const [title,story,choices]=events(g)[g.event];
-  return panel(title,story,'<div class="choices">'+choices.map(([s,k,off],i)=>button("event",s,i,off)).join("")+"</div>")
+  const entry=tales[g.event-27];
+  const preview=entry?'<div class="storyPair">'+card(entry[4],0)+card(burdens[entry[8]][0],1)+'</div>':"";
+  return panel(title,story,preview+'<div class="choices">'+choices.map(([s,k,off],i)=>button("event",s,i,off)).join("")+"</div>")
  }
  case "rest":return panel("林间营火","天亮前你可以做一件事。",'<div class="campArt">'+drawing(15)+'</div><div class="choices">'+button("camp",icon("rest")+(has(g,"pact")?"契约限制休息":"休息 · 回复 "+restHeal(g)+" 点生命"),0,has(g,"pact")||g.hp===g.max)+button("camp",icon("hammer")+(has(g,"anvil")?"封火锤限制锻造":"锻造 · 升级一张牌"),1,has(g,"anvil")||!deck.some(upgradable))+(has(g,"dig")?button("camp","挖掘 · 随机遗物",2):"")+(has(g,"pipe")?button("camp","擦除 · 移除一张牌",3,!deck.some(k=>removable(g,k))):"")+'</div>'+button("leave","继续前进"));
  case "chest":return panel("旅人的宝箱","内含 "+g.chest.gold+" 金币",'<div class="bigIcon">'+icon("chest")+'</div><h3>'+(g.chest.item?itemIcon(g.chest.item)+relics[g.chest.item].slice(0,2).join(" · "):"额外 55 金币")+'</h3>'+primary("chest","收入背包")+button("leave","离开"));
@@ -602,13 +665,13 @@ function overlay(){
   const verb=up?"升级":g.phase==="change"?"变换":g.phase==="copy"?"复制":"移除";
   html=panel(up?"锻造预览":"确认"+verb+"？",g.phase==="purge"?"花费 "+removalPrice(g)+" 金币":g.task==="paid"||g.task==="paycopy"?"花费 "+(g.a>=15?65:50)+" 金币":g.task==="copy"?"失去 "+(g.a>=15?12:8)+" 点生命":"",'<div class="cards">'+card(id,0,"",!up)+(up?" → "+card(id+"+",1,"",false):"")+'</div>'+primary("modify","确认"+verb,focusCard)+button("close","取消"))
  }
- if(modal==="relic")html=panel("随身遗物","本局生效",'<div class="reliclist">'+g.relic.map(k=>"<p>"+itemIcon(k)+relicName(k)+" · "+relics[k].slice(0,2).join("　·　")+"</p>").join("")+"</div>"+button("archive","遗物与药水图鉴"));
+ if(modal==="relic")html=panel("随身遗物","本局生效",'<div class="reliclist">'+g.relic.map(k=>"<p>"+itemIcon(k)+relicName(k)+" · "+relics[k].slice(0,2).join("　·　")+"</p>").join("")+"</div>"+button("archive","奇遇与物品图鉴"));
  if(modal==="levels"||modal==="levelinfo"){
    const read=modal==="levelinfo",l=read?g.a:pending;
    html=panel(read?"本局进阶 "+l:"选择进阶","难度逐级叠加。对勾表示已通关。",'<div class="levels">'+levels.map((s,i)=>read&&i>l?"":button("level",'<b>'+i+'</b>'+s+(medals().includes(i)?icon("check"):""),i,read,i===l?"selected":i<l?"included":"")).join("")+'</div>'+button("close","返回"))
  }
  if(modal==="states")html=panel("战斗状态",currentHero().trait, [g.b,...g.b.foes].map((s,i)=>'<h3>'+(i?s.name:currentHero().name)+'</h3>'+(Object.keys(statuses).filter(k=>s[k]).map(k=>'<p class="'+(bad.includes(k)?"negative":"")+'">'+statuses[k][0]+" "+s[k]+" · "+statuses[k][1]+'</p>').join("")||"无状态")).join(""));
- if(modal==="menu")html=panel("冒险手册",canSave?"已自动保存在当前浏览器":"本地存档不可用，请勿关闭页面",`<div class="rules"><p>沿虚线选择下一层。在每幕第 16 层击败首领，前两幕可挑选首领遗物。第一、二幕的首领决定区域与敌人。第三幕胜利即可通关，进阶 20 需要连战两位不同首领。</p><p>点卡牌出牌，多名敌人时再点目标。点牌面向上箭头、右击卡牌或悬停后按 U 查看升级对比。图鉴和牌组里直接点牌即可。敌人头顶是行动预告，血条下方是当前状态，点击可查看说明。</p><p>默认每回合 3 点能量、抽 5 张牌，未用能量清零。格挡在己方下回合开始时消失。手牌上限 10 张。抽牌堆耗尽后重新洗入弃牌堆。</p><p>回合结束时手牌进入弃牌堆，不触发弃牌效果。杂音和墨迹会消耗。活力跨回合保留。只有牌面要求主动弃牌时才触发弃牌联动。手牌高亮时，相关加成已计入数值。守灯人的盾刺为 0 费，打出后消耗。点击瓶子喝药或丢弃。点击遗物可读详情。商店删牌初始 75 金币，每次增加 25 金币。</p><p>数字键出牌　E 结束回合　M 地图　D 牌组　Esc 返回</p></div>${button("library","职业图鉴")}${button("guide","怪物图鉴")}${button("archive","遗物与药水图鉴")}${button("archive","事件图鉴",3)}${button("odds","掉落规则")}${button("history","历史记录")}${button("sound",prefs.sound?"音效开":"音效关")}${button("speed",prefs.fast?"动画加速":"动画常速")}${button("reset","返回标题")}${primary("close","继续")}`);
+ if(modal==="menu")html=panel("冒险手册",canSave?"已自动保存在当前浏览器":"本地存档不可用，请勿关闭页面",`<div class="rules"><p>沿虚线选择下一层。在每幕第 16 层击败首领，前两幕可挑选首领遗物。第一、二幕的首领决定区域与敌人。第三幕胜利即可通关，进阶 20 需要连战两位不同首领。</p><p>点卡牌出牌，多名敌人时再点目标。点牌面向上箭头、右击卡牌或悬停后按 U 查看升级对比。图鉴和牌组里直接点牌即可。敌人头顶是行动预告，血条下方是当前状态，点击可查看说明。</p><p>默认每回合 3 点能量、抽 5 张牌，未用能量清零。格挡在己方下回合开始时消失。手牌上限 10 张。抽牌堆耗尽后重新洗入弃牌堆。</p><p>回合结束时手牌进入弃牌堆，不触发弃牌效果。杂音和墨迹会消耗。活力跨回合保留。只有牌面要求主动弃牌时才触发弃牌联动。手牌高亮时，相关加成已计入数值。守灯人的盾刺为 0 费，打出后消耗。点击瓶子喝药或丢弃。点击遗物可读详情。商店删牌初始 75 金币，每次增加 25 金币。</p><p>数字键出牌　E 结束回合　M 地图　D 牌组　Esc 返回</p></div>${button("library","职业图鉴")}${button("guide","怪物图鉴")}${button("archive","奇遇与物品图鉴")}${button("archive","事件图鉴",3)}${button("odds","掉落规则")}${button("history","历史记录")}${button("sound",prefs.sound?"音效开":"音效关")}${button("speed",prefs.fast?"动画加速":"动画常速")}${button("reset","返回标题")}${primary("close","继续")}`);
  if(modal==="reset")html=panel("放弃本次登塔？","本局将记为放弃，已通关的进阶仍然保留。",button("home","确定返回标题")+button("close","取消"));
  if(modal.startsWith("potion")){
   let i=+modal.slice(-1),p=potions[g.pot[i]];

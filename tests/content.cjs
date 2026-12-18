@@ -80,5 +80,31 @@ const ranks=Object.keys(relics).map(relicRank);
 assert.deepEqual([-1,0,1,2,4].map(r=>ranks.filter(n=>n===r).length),[2,21,24,16,16]);
 assert.equal(Object.keys(potions).length,20);
 const scenes=events(setup()).map((_,i)=>eventAct(i));
-assert.deepEqual([0,1,2,3].map(a=>scenes.filter(n=>n===a).length),[3,8,8,8]);
+assert.deepEqual([0,1,2,3].map(a=>scenes.filter(n=>n===a).length),[3,12,12,12]);
+const {tales,burdens,chooseEvent,pools,removable}=require("../engine.js");
+const regular=Object.values(pools).flat(2);
+for(const [index,t] of tales.entries()){
+ const id=t[4];assert(!regular.includes(id));assert(Cards[id+"+"]);
+ for(const route of [0,1,2]){
+   const g=newRun(0,"keeper");g.phase="event";g.event=27+index;
+   g.pot=["red"];g.deck.push("cut+","debt");g.gold=200;
+   const original=g.deck.slice();
+   chooseEvent(g,route);assert.equal(g.phase,"map");
+   if(!route)assert.equal(g.deck.at(-1),id);
+   if(route===1)assert.deepEqual(g.deck.slice(-2),[burdens[t[8]][0],id+"+"]);
+   if(route===2)assert.deepEqual(g.deck,original)
+ }
+}
+{
+ const g=setup(),b=g.b,f=b.foes[0],hp=g.hp;
+ b.hand=burdens.map(([id])=>id);assert(b.hand.every(k=>removable(g,k)));
+ b.block=10;let shield;
+ endTurn(g,k=>{if(k==="begin")shield=b.block});
+ assert.deepEqual([shield,b.frail,b.weak,f.block,g.hp,f.str],[6,2,2,5,hp-2,1])
+}
+{
+ const g=setup(),b=g.b,f=b.foes[0],hp=g.hp;
+ b.poison=7;f.poison=12;b.block=f.block=30;endTurn(g);
+ assert.deepEqual([g.hp,b.poison,f.hp,f.poison],[hp-7,6,188,11])
+}
 console.log("Batched discard and restore, target previews, brews, 1000 shops, reward ordering and catalog counts passed");

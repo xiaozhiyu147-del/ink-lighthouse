@@ -226,8 +226,58 @@ for(const [id,name,type,note] of [
  ["daze","杂音","状态","无法打出。回合结束时消耗。"],
  ["burn","烫伤","状态","回合结束时受到 2 点伤害。"]
 ])Cards[id]={id,name,type,art:12,cost:99,curse:true,note};
+// Each story owns a card. Keep these outside profession, reward and potion pools.
+const burdens=[
+ ["shiver","寒颤","回合末留在手中，失去 4 格挡。"],
+ ["rustDebt","锈蚀","回合末留在手中，获得 2 层脆弱。"],
+ ["undertow","暗流","回合末留在手中，所有敌人获得 5 格挡。"],
+ ["brine","盐渍","回合末留在手中，失去 2 生命。"],
+ ["refrain","余震","回合末留在手中，获得 2 层虚弱。"],
+ ["lateBell","迟钟","回合末留在手中，所有敌人获得 1 力量。"]
+];
+burdens.forEach(([id,name,note],i)=>Cards[id]={id,name,note,cost:99,art:212+i,curse:true,type:"诅咒"});
+const tales=[
+ ["借风筝","借来的风","风筝线一直通到云上。你扯了一下，天空掉下来一截。","剪断线轴","kiteLine",0,{draw:2,toss:1,onTossEnergy:1},{draw:3},0,6],
+ ["蜂蜡兵工厂","蜂巢壁垒","六角蜂房里整齐排着细小的盾牌。蜂群只肯把它们卖给过冬的人。","买下蜂房","waxWall",1,{block:9,spikes:2},{block:13},1,55],
+ ["落星果园","坠星籽","每一颗果子里都有一场流星雨。摘下一颗，树枝就会向夜空升高一尺。","爬上树梢","pipRain",1,{hit:2,times:4,after:3},{times:5,after:4},0,7],
+ ["野火集市","偷火","一团火在笼子里睡觉。摊主说它最喜欢吃旧纸。","赎出火种","fireThief",0,{burn:1,energy:1,block:4,exhaust:true},{energy:2},1,60],
+ ["倒流瀑布","洄游","一尾玻璃鱼跃进你的口袋。它正沿着昨天的河流产卵。","迎着水流游回去","glassFin",1,{draw:3,toss:2,block:7},{block:11,draw:4},2,8],
+ ["鲸落花园","鲸骨笛","海床上的骨架还在唱歌，每个低音都让珊瑚缩短一寸。","买下最短的肋骨","whaleFlute",1,{all:true,weak:2,poison:5,exhaust:true},{poison:8},3,65],
+ ["暴雨邮局","逆潮信","你的信提前三天到了。信纸上只有一行字，叫你立刻回信。","折下一片屋瓦挡雨","rainLetter",0,{vigor:5,draw:1,onTossBlock:7},{vigor:7,onTossBlock:10},2,8],
+ ["海底铸币厂","沉锚","铜币落下去，浮上来的是一枚挂着锁链的锚。你试着往回拉，整座船坞都摇了一下。","投入一袋钱","deepAnchor",2,{hit:14,shield:true,vul:2},{vul:3,hit:20},3,70],
+ ["无人乐团","休止符","乐谱上有一小节空白。指挥棒停在那里，等你踩下第一拍。","踩碎一块琴键","silenceBar",0,{energy:2,draw:2,exhaust:true},{draw:3},4,10],
+ ["悬钟铸坊","钟摆刃","两把铡刀交替摆动，中间的细线从未被切断。","买下那根线","pendBlade",1,{hit:4,times:3,mark:4},{hit:5,mark:6},5,80],
+ ["日食温室","食光花","一朵黑色的向日葵在吞食阳光，影子里藏着一颗更小的太阳。","伸手摘下太阳","eclipseBud",1,{power:true,str:2,dex:2},{str:3,dex:3},4,11],
+ ["无底藏书架","末页","空白书页从天花板不断飘落。你捡到的最后一页，写着这场战斗的结局。","买下结局","endPage",2,{all:true,hit:24,heal:5,exhaust:true},{hit:32,heal:7},5,85]
+];
+tales.forEach(([scene,name,,,id,cost,base,upgrade],i)=>define(id,name,200+i,cost,{...base,scene},upgrade));
+// The first offer is specific to the place. The second is always a cursed upgrade.
+function tradeFor(g,id,verb,price){
+ const remove=k=>g.deck.splice(g.deck.indexOf(k),1);
+ const offers={
+  waxWall:["熔掉 1 张未升级防御",!g.deck.includes("guard"),()=>remove("guard")],
+  pipRain:["埋下 1 张未升级打击",!g.deck.includes("cut"),()=>remove("cut")],
+  fireThief:["投入 1 张欠条作引火纸",!g.deck.includes("debt"),()=>remove("debt")],
+  glassFin:["放走最新获得的药水"+(g.pot.length?"「"+potions[g.pot.at(-1)][0]+"」":""),!g.pot.length,()=>g.pot.pop()],
+  whaleFlute:["捐出 4 生命上限",g.max<=4,()=>{g.max-=4;g.hp=Math.min(g.hp,g.max)}],
+  silenceBar:["演奏终曲，下场战斗敌人 +2 力量，胜利额外得遗物",!!g.wager,()=>g.wager=true],
+  eclipseBud:["将当前生命献出四分之一（"+Math.ceil(g.hp/4)+" 点）",g.hp<=1,()=>g.hp-=Math.ceil(g.hp/4)],
+  endPage:["撕掉最近加入的一张升级牌",!g.deck.some(k=>k.endsWith("+")),()=>g.deck.splice(g.deck.findLastIndex(k=>k.endsWith("+")),1)]
+ };
+ return offers[id]||(price<30?[verb+"，失去 "+price+" 生命",g.hp<=price,()=>g.hp-=price]:[verb+"，支付 "+price+" 金币",g.gold<price,()=>g.gold-=price])
+}
+function storyRooms(g){
+ return tales.map(([scene,name,story,verb,id,,,,debt,price])=>{
+   const [trade,disabled]=tradeFor(g,id,verb,price),curse=burdens[debt][1];
+   return [scene,story,[
+     [trade+"，获得「"+name+"」","bargain",disabled],
+     ["接受诅咒「"+curse+"」，获得「"+name+"+」","haunted"],
+     ["离开","skip"]
+   ]]
+ })
+}
 const tier=id=>Cards[id].rank??-1;
-const cardRank=c=>c.curse?c.type:c.id.startsWith("spike")?"衍生":rarityNames[c.rank]||"基础";
+const cardRank=c=>c.scene?'奇遇':c.curse?c.type:c.id.startsWith("spike")?"衍生":rarityNames[c.rank]||"基础";
 const deckPool=g=>pools[g.hero];
 function odds(g,kind){
  const [base,blue]=kind==="elite"?[10,40]:kind==="shop"?[9,37]:[3,37];
@@ -504,7 +554,7 @@ function autoUpgrade(g,k){
 }
 function addCard(g,id){g.deck.push(autoUpgrade(g,id))}
 const upgradable=k=>!Cards[k].curse&&!k.endsWith("+");
-const removable=(g,k)=>k==="debt"||(!Cards[k].curse&&g.deck.filter(id=>!Cards[id].curse).length>1);
+const removable=(g,k)=>(Cards[k].type==="诅咒"&&k!=="scar")||(!Cards[k].curse&&g.deck.filter(id=>!Cards[id].curse).length>1);
 const maxEnergy=g=>3+["engine","emberCage","blackSail","hungry","corset","seal"].filter(k=>has(g,k)).length+kingKeys.slice(0,4).filter(k=>has(g,k)).length;
 function heal(g,n){g.hp=Math.min(g.max,g.hp+n)}
 function gain(g,k){
@@ -652,7 +702,8 @@ function unknown(g){
  const options=events(g).map((_,i)=>i).filter(i=>!eventAct(i)||eventAct(i)===g.act);
  const fresh=options.filter(i=>!g.seen.includes(i));
  if(!fresh.length)return "fight";
- g.event=pick(fresh);g.seen.push(g.event);return "event"
+ const special=fresh.filter(i=>i>=27);
+ g.event=pick(special.length&&Math.random()<.38?special:fresh);g.seen.push(g.event);return "event"
 }
 const eventAct=i=>i<3?0:1+Math.floor((i-3)/4)%3;
 function events(g){
@@ -684,7 +735,8 @@ function events(g){
  ["倒挂的拍卖场","拍卖师把槌子举到天花板上。只接受牌组里的一段过去。",[["牺牲一张随机升级牌，获得稀有遗物","auction",relicRanks[2].every(k=>has(g,k))||!g.deck.some(id=>id.endsWith("+"))||g.deck.filter(k=>!Cards[k].curse).length<2],["花 45 金币，得到 1 瓶能力药水","powerBottle",g.gold<45||g.pot.length>=slots(g)],["弃拍","skip"]]],
  ["第十三声钟","第十二次敲钟之后，有人从你的胸口敲了第十三下。",[["回到满血，向牌组加入 2 张欠条","rewind"],["把钟声关在手心，获得 1 瓶余烬药水","ashBottle",g.pot.length>=slots(g)],["走远些","skip"]]],
  ["焚书人的遗嘱","老人的手已经烧成了焦炭，但炉火还在等最后一页。",[["烧掉所有欠条，每张回复 5 点生命","purify",!g.deck.includes("debt")],["添柴，随机升级最多 3 张牌，失去 10 点生命","blaze",!can||g.hp<=10],["合上炉门","skip"]]],
- ["塔尖的倒影","倒影已经登顶了。它愿意把自己的最后一战借给你。",[["接受挑战，立即对战精英，胜利后额外获得 1 件遗物","duelMirror"],["拿走倒影的礼物，选一张升级能力牌，失去 8 点生命","mirrorGift",g.hp<=8],["打碎镜子","skip"]]]
+ ["塔尖的倒影","倒影已经登顶了。它愿意把自己的最后一战借给你。",[["接受挑战，立即对战精英，胜利后额外获得 1 件遗物","duelMirror"],["拿走倒影的礼物，选一张升级能力牌，失去 8 点生命","mirrorGift",g.hp<=8],["打碎镜子","skip"]]],
+ ...storyRooms(g)
  ]
 }
 function chooseEvent(g,i){
@@ -698,6 +750,12 @@ function chooseEvent(g,i){
    return
  }
  g.phase="map";
+ if(code==="bargain"||code==="haunted"){
+   const [,,,verb,id,,,,debt,price]=tales[g.event-27];
+   if(code==="haunted")g.deck.push(burdens[debt][0],id+"+");
+   else{tradeFor(g,id,verb,price)[2]();addCard(g,id)}
+   return "获得 "+Cards[g.deck.at(-1)].name+(code==="haunted"?" 和 "+burdens[debt][1]:"")
+ }
  const bottles={thorns:"sparkBrew",attackBottle:"attackBrew",powerBottle:"powerBrew",ashBottle:"burnBrew"};
  if(bottles[code]){if(code==="powerBottle")g.gold-=45;g.pot.push(bottles[code])}
  if(code==="trim"){g.hp-=7;for(const k of ["cut","guard"])g.deck.splice(g.deck.indexOf(k),1)}
@@ -1332,7 +1390,17 @@ function drink(g,i,j){
 function endTurn(g,emit=()=>{}){
  if(g.phase!=="battle"||g.b.choice)return;
  const b=g.b;
+ const added={weak:0,vul:0,frail:0};
+ let tide=0;
  for(const id of b.hand){
+   if(id==="shiver")b.block=Math.max(0,b.block-4);
+   if(id==="undertow")tide+=5;
+   if(id==="lateBell")for(const f of b.foes)if(f.hp>0)f.str++;
+   if(id==="brine"){loseLife(g,2);emit("scorch",-1,2)}
+   if(id==="rustDebt"||id==="refrain"){
+     const k=id==="rustDebt"?"frail":"weak";
+     if(b.ward)b.ward--;else{b[k]+=2;added[k]+=2}
+   }
    if(id==="scar"||id==="daze"){b.out.push(id);b.spent++;b.block+=b.forge;continue}
    if(id==="burn"){
      const hit=Math.max(0,2-b.block);b.block=Math.max(0,b.block-2);loseLife(g,hit);emit("scorch",-1,hit)
@@ -1341,10 +1409,9 @@ function endTurn(g,emit=()=>{}){
  }
  b.hand=[];b.energy=0;
  if(finish(g))return;
- const added={weak:0,vul:0,frail:0};
  // Clear every expired shield before an ally can supply a new one.
  const vulnerable=b.vul;
- for(const f of b.foes)f.block=0;
+ for(const f of b.foes)f.block=tide;
  emit("begin");
  for(const [i,f] of b.foes.entries()){
    if(f.hp<=0)continue;
@@ -1406,4 +1473,4 @@ function endTurn(g,emit=()=>{}){
  }
  startTurn(g)
 }
-if(typeof module!=="undefined")module.exports={forecast,eventAct,brewTypes,potionChoices,claimReward,cardCost,monsters,regionName,bossPlan,currentBoss,bossPools,takeHandMoves,pools,chooseHand,timesFor,updateBattle,rewardCards,rollRank,odds,events,heroes,relicRank,makeShop,statuses,addCard,newRun,makeMap,enter,canEnter,Cards,play,endTurn,intent,drink,heal,gain,chooseEvent,rooms,relics,levels,slots,price,removalPrice,modify,camp,buy,cardHit,cardBlock,takeCard,nextAct,battleStart,potions,offer,has,upgradable,removable};
+if(typeof module!=="undefined")module.exports={tales,burdens,forecast,eventAct,brewTypes,potionChoices,claimReward,cardCost,monsters,regionName,bossPlan,currentBoss,bossPools,takeHandMoves,pools,chooseHand,timesFor,updateBattle,rewardCards,rollRank,odds,events,heroes,relicRank,makeShop,statuses,addCard,newRun,makeMap,enter,canEnter,Cards,play,endTurn,intent,drink,heal,gain,chooseEvent,rooms,relics,levels,slots,price,removalPrice,modify,camp,buy,cardHit,cardBlock,takeCard,nextAct,battleStart,potions,offer,has,upgradable,removable};
