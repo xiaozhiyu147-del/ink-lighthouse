@@ -167,7 +167,7 @@ function desc(c,b,target=-1){
  if(c.vigor)d.push((c.vigor+(extra?c.flowVigor||0:0)+(b?.focus||0)+Number(!!b&&has(g,"lens")&&!b.infused))+" 活力");
  if(c.brewPoison)d.push("已有中毒翻倍");
  for(let k of [...bad,"mark"])if(c[k])d.push((c.all&&!c.hit?"全体":"")+c[k]+" "+statuses[k][0]);
- if(c.tickPoison)d.push("再按总毒层扣血");
+ if(c.tickPoison)d.push("再扣除毒层一半的生命（向上取整）");
  for(let k of ["str","dex","thorn","ward"])if(c[k])d.push(c[k]+" "+statuses[k][0]);
  if(c.retaliate)d.push("本轮每击反伤 "+c.retaliate);
  if(c.pay)d.push("失去 "+c.pay+" 生命");
@@ -206,7 +206,7 @@ function desc(c,b,target=-1){
  if(c.spentBlock)d.push("每消耗 1 张 +"+c.spentBlock);
  if(c.thornBonus)d.push("反击与荆棘每点 +"+c.thornBonus);
  if(c.woundHit||c.woundBlock)d.push("每失去生命 1 次 +"+(c.woundHit||c.woundBlock));
- if(c.venomHit||c.venomBlock)d.push("每层已有中毒 +1");
+ if(c.venomHit||c.venomBlock)d.push("每 2 层已有中毒 +1");
  if(c.vulBonus)d.push(f?.vul?"已含破甲 +"+c.vulBonus:"目标易伤时 +"+c.vulBonus);
  if(c.stackBlock)d.push(b?.block?"已含叠甲 +"+c.stackBlock:"已有格挡时 +"+c.stackBlock);
  if(c.comboHit)d.push(b?.attacks?"已含追击 +"+c.comboHit:"本轮攻击过 +"+c.comboHit);
@@ -227,7 +227,7 @@ function desc(c,b,target=-1){
   focus:"卡牌给予的活力 +#",bloodRage:"每次主动失去生命 +# 力量",bloodShield:"每次失去生命 +# 格挡",
   quiver:"回合开始生成 # 张盾刺",serrate:"盾刺伤害 +#",spite:"每受 1 段攻击 +# 格挡",march:"每回合第 2 张攻击 +# 能量",
   drum:"回合开始 +# 力量",embers:"盾刺改为全体攻击，伤害 +#",memory:"每轮首次额外抽牌 +# 活力",
-  venom:"每段攻击附加 # 中毒",drizzle:"每主动弃 1 张对全体打 # 点",phaseGuard:"技能后接攻击 +# 格挡",
+  venom:"每段攻击伤及生命时附加 # 中毒",drizzle:"每主动弃 1 张对全体打 # 点",phaseGuard:"技能后接攻击 +# 格挡",
   stencil:"回合开始全体 +# 星印",phaseVigor:"攻击后接技能 +# 活力",archive:"每轮首次主动弃牌 +# 能量",
   twilight:"每轮首次额外抽牌 +# 格挡",insight:"回合开始多抽 # 张"
  };
@@ -246,7 +246,7 @@ function card(id,i,action="",preview=true){
  const gap=Math.min(1.025,3.87/Math.max(1,(b?.hand.length||1)-1));
  const j=hand?(i-(b.hand.length-1)/2)*gap:0;
  const tip=Object.keys(statuses).filter(k=>c[k]).map(k=>statuses[k].join(" · "));
- if(c.tickPoison)tip.push("施毒后立刻额外结算全部中毒伤害，保留层数且无视格挡。");
+ if(c.tickPoison)tip.push("施毒后立即造成中毒层数一半的伤害（向上取整），保留层数且无视格挡。");
  if(c.burn)tip.push("打出后点选要消耗的手牌。消耗会移出本场战斗，可选状态与诅咒。");
  if(c.toss||choiceBonus(c,"toss")||c.tossHit||c.freeIf==="tossed")tip.push("主动弃牌由你点选。回合结束自动弃牌不触发。");
  if(c.flowHits||c.flowEnergy||c.flowBlock||c.flowVigor)tip.push("回合开始的常规抽牌除外。使用卡牌、药水或遗物抽到牌即可触发。");
@@ -455,7 +455,7 @@ const builds={
  stargazer:[
   ["活力多段","先用暮色、校准等牌积累活力，留给明耀或星瀑。每点活力对四段攻击合计增加 4 伤。","aim pin dusk swirl chart veil glide needle fall orbit deep misty echo pearl comet prism cascade flare tide equinox meteor deluge lumen"],
   ["星印追击","描星施加 3 星印。明耀每段消 1 层，多打 3 点，三段一共多打 9 点。","trace paired pin ring chisel link orbit swirl promise atlas adder cascade deluge sting"],
-  ["中毒引爆","毒伞边防边叠毒。已有 6 毒时，浸染先翻倍再加 4，得到 16 毒，双牙能立刻结算一次。","toxin cap comet spore bite ivy steep venomArrow pest web needles fog adder sting"],
+  ["中毒引爆","蛇吻施加 5 毒，浸染翻倍至 10 毒。双牙再加 2 毒，立即扣除 6 生命，保留 12 毒。","toxin cap comet spore bite ivy steep venomArrow pest web needles fog adder sting"],
   ["弃牌循环","星图抽 3 弃 1，弃校准回 1 能量，星矢变成 0 费。洗墨弃 2 张能让弦月打 18 点。回合末自动弃牌不触发。","flick quill chart silk riffle dawn craneWing aim mist toxin ring skimmer post needle moon bow squall orrery"],
   ["额外抽牌","打出冰晶或星图，之后本回合的月坠从 7 格挡变成 12 格挡，月约从两段变为三段。","ice pin chart flick pendant quill silk promise almanac signal pearl hour dark clock diadem flare craneWing"],
   ["攻守交替","技能后用星尾可以从 8 伤变成 14 伤。攻击后接两仪，格挡 8 并抽 2 张牌。","trail mist ice dusk veil needle balance axis glide moon wind night orbit dark scissor corona"]
@@ -841,7 +841,7 @@ async function starVolley(hits,c){
    const x=origin.left+origin.width*1.03,y=origin.top+origin.height*.5;
    const dx=r.left+r.width*.47-x,dy=r.top+r.height*.56-y;
    const bolt=document.createElement("div");
-   const venom=c.poison||c.venomPerHit;
+   const venom=c.poison||c.venomPerHit||c.brewPoison;
    bolt.className="starbolt"+(venom?" toxicBolt":c.mark?" markBolt":"");bolt.textContent=venom?"●":c.mark?"✦":"★";
    bolt.style.left=x+"px";bolt.style.top=y+"px";$("#fx").append(bolt);
    await animate(bolt,[{transform:"scale(.48)"},{transform:"translate("+dx*.46+"px,"+(dy/2+(index%2?24:-42))+"px) rotate(140deg)"},{transform:"translate("+dx+"px,"+dy+"px) rotate(288deg)"}],245);

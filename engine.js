@@ -76,7 +76,7 @@ setCards("stargazer",0,[
  ["veil","观测",44,1,{vul:2,vigor:2,mark:1},{vul:3,mark:2}],
  ["needle","星矢",6,1,{hit:8,after:2,freeIf:"tossed"},{hit:11}],
  ["fall","坠星",41,2,{hit:5,times:3,markedHit:2},{hit:6,markedHit:3}],
- ["toxin","蛇吻",9,1,{poison:6,onTossPoison:3},{poison:9,onTossPoison:5}]
+ ["toxin","蛇吻",9,1,{poison:5,onTossPoison:1},{poison:7,onTossPoison:2}]
 ]);
 setCards("stargazer",1,[
  ["echo","回声镜",36,1,{power:true,echo:2},{echo:3}],
@@ -84,8 +84,8 @@ setCards("stargazer",1,[
  ["wind","顺风",3,1,{power:true,dex:1},{dex:2}],
  ["orbit","返照",37,1,{hit:2,times:3,after:3},{after:5}],
  ["deep","深空",48,2,{block:15,vigor:4,flowBlock:3},{block:19,vigor:5}],
- ["comet","彗尾",41,1,{hit:3,times:2,poison:4},{poison:6}],
- ["spore","孢子",13,1,{poison:4,all:true,onTossPoison:2},{poison:6,onTossPoison:3}],
+ ["comet","彗尾",41,1,{hit:3,times:2,poison:2},{poison:3}],
+ ["spore","孢子",13,1,{poison:3,all:true,onTossPoison:1},{poison:4,onTossPoison:2}],
  ["night","长夜",45,1,{power:true,watch:5},{watch:7}],
  ["hour","沙漏",42,0,{draw:2,exhaust:true},{draw:3}],
  ["dark","暗蚀",40,1,{weak:1,vul:1,all:true,exhaust:true},{draw:1}],
@@ -94,7 +94,7 @@ setCards("stargazer",1,[
 setCards("stargazer",2,[
  ["cascade","星瀑",35,2,{hit:3,times:4},{times:5}],
  ["prism","棱镜",140,1,{power:true,focus:1},{focus:2}],
- ["fog","深海毒云",48,2,{power:true,mist:2,all:true,poison:3},{mist:3}],
+ ["fog","深海毒云",48,1,{power:true,mist:2,all:true},{mist:3}],
  ["equinox","昼夜交替",142,2,{hit:5,times:3,all:true,exhaust:true},{hit:7}],
  ["clock","逆时针",42,1,{power:true,reserve:1},{cost:0}],
  ["flare","超新星",43,0,{vigor:3,draw:1,exhaust:true},{vigor:4,draw:2}],
@@ -163,7 +163,7 @@ setCards("keeper",2,[
 setCards("stargazer",0,[
  ["flick","翻页",98,0,{draw:2,toss:1,exhaust:true},{draw:3}],
  ["quill","飞墨",99,1,{hit:9,draw:2,toss:1},{hit:13}],
- ["cap","毒伞",100,1,{block:7,poison:4},{block:10,poison:5}],
+ ["cap","毒伞",100,1,{block:6,poison:2},{block:8,poison:3}],
  ["pendant","月坠",101,1,{block:7,flowBlock:5},{block:9,flowBlock:6}],
  ["trail","星尾",102,1,{hit:8,skillHit:6},{hit:10,skillHit:8}],
  ["paired","双影",103,1,{hit:4,times:2,mark:2,perMarkDraw:1},{hit:5,mark:3}],
@@ -175,13 +175,13 @@ setCards("stargazer",1,[
  ["almanac","星历",107,1,{draw:2,flowEnergy:1,exhaust:true},{draw:3}],
  ["signal","夜灯",108,1,{power:true,memory:2,block:5},{block:8,memory:3}],
  ["pearl","月贝",109,0,{vigor:2,flowVigor:2,exhaust:true},{vigor:3,flowVigor:3}],
- ["bite","双牙",110,1,{hit:7,poison:4,tickPoison:1},{hit:10,poison:6}],
- ["ivy","毒藤",111,1,{poison:6,weak:1},{poison:8,weak:2}],
- ["steep","浸染",112,1,{poison:3,brewPoison:1,exhaust:true},{poison:5}],
+ ["bite","双牙",110,1,{hit:6,poison:2,tickPoison:1},{hit:8,poison:3}],
+ ["ivy","毒藤",111,1,{poison:3,weak:1},{poison:4,weak:2}],
+ ["steep","浸染",112,1,{brewPoison:1,exhaust:true},{cost:0}],
  ["venomArrow","蚀骨箭",113,1,{hit:8,venomHit:1},{hit:12}],
- ["pest","疫雾",114,1,{power:true,venom:1,poison:3,all:true},{venom:2}],
- ["web","缚网",115,1,{block:7,venomBlock:1,poison:2},{block:11}],
- ["needles","雨刺",116,1,{hit:5,all:true,poison:4},{hit:7,poison:5}],
+ ["pest","疫雾",114,2,{power:true,venom:1},{cost:1}],
+ ["web","缚网",115,1,{block:6,venomBlock:1,poison:1},{block:9}],
+ ["needles","雨刺",116,1,{hit:5,all:true,poison:2},{hit:7,poison:3}],
  ["bow","弦月",117,1,{hit:8,tossHit:5},{hit:10,tossHit:6}],
  ["skimmer","点水",118,0,{hit:5,onTossDraw:2},{hit:8,onTossDraw:3}],
  ["riffle","洗墨",119,1,{draw:4,toss:2},{draw:5}],
@@ -200,11 +200,11 @@ setCards("stargazer",2,[
  ["meteor","长彗",130,2,{hit:11,times:2,after:4},{hit:14,after:6}],
  ["corona","日冕环",131,1,{power:true,phaseVigor:2,draw:1},{phaseVigor:3}],
  ["lumen","瓶中灯",132,1,{vigor:4,block:7,draw:1,exhaust:true},{vigor:5,block:10}],
- ["adder","青矢",133,1,{poison:7,mark:3,exhaust:true},{poison:10,mark:4}],
+ ["adder","青矢",133,1,{poison:5,mark:3,exhaust:true},{poison:7,mark:4}],
  ["orrery","天球仪",134,1,{power:true,archive:1},{draw:1}],
  ["diadem","月桂冠",135,1,{power:true,twilight:5,block:7},{block:10,twilight:7}],
  ["deluge","流星暴",136,2,{hit:3,times:3,all:true,exhaust:true},{times:4}],
- ["sting","蝎尾",137,2,{hit:3,times:3,venomPerHit:3},{times:4}],
+ ["sting","蝎尾",137,2,{hit:3,times:3,venomPerHit:2},{times:4}],
  ["craneWing","纸翼",138,1,{block:12,draw:3,toss:1,exhaust:true},{cost:0}]
 ]);
 setCards("neutral",1,[
@@ -491,7 +491,7 @@ const statuses={
  drum:["战鼓","每回合开始获得等量力量。"],
  embers:["铸剑","盾刺攻击全体敌人，伤害提高此数值。"],
  memory:["夜灯","每回合首次额外抽到牌时获得等量活力。起手抽牌除外。"],
- venom:["疫雾","攻击每一段都施加等量中毒。"],
+ venom:["疫雾","每段攻击扣除敌人生命时施加等量中毒。"],
  drizzle:["骤雨","每主动弃一张牌，对所有敌人造成等量伤害。"],
  phaseGuard:["天轴","同回合内，技能后紧接攻击时获得等量格挡。"],
  stencil:["万星录","每回合开始给全体敌人施加等量星印。"],
@@ -1270,14 +1270,14 @@ function cardHit(c,b,f){
    +(c.woundHit||0)*(b?.wounds||0)+(c.thornBonus||0)*((b?.thorn||0)+(b?.retaliate||0))
    +(isSpike(c.id)&&b?b.serrate+b.spikeHeat+b.embers+(!b.spikesPlayed?b.splitFire:0):0)+(b?.attacks?c.comboHit||0:0)
    +(b?.tossed||0)*(c.tossHit||0)+(b?.last==="技能"?c.skillHit||0:0)
-   +(f?.vul?c.vulBonus||0:0)+(f?.poison||0)*(c.venomHit||0)+(f?.mark?3+(c.markedHit||0):0);
+   +(f?.vul?c.vulBonus||0:0)+Math.floor((f?.poison||0)/2)*(c.venomHit||0)+(f?.mark?3+(c.markedHit||0):0);
  const dealt=Math.floor(base*(b?.weak?.75:1)*(f?.vul?1.5:1));
  return Math.max(0,dealt-(f?.shellReady?f.shell:0))
 }
 function cardBlock(c,b,f){
  const block=c.block+(c.strGuard||0)*Math.max(0,b?.str||0)+(b?.dex||0)+(c.starShield?b?.vigor||0:0)+(b?.block?c.stackBlock||0:0)
    +(c.spentBlock||0)*(b?.spent||0)+(c.woundBlock||0)*(b?.wounds||0)
-   +(b?.flow?c.flowBlock||0:0)+(c.venomBlock||0)*(f?.poison||0);
+   +(b?.flow?c.flowBlock||0:0)+(c.venomBlock||0)*Math.floor((f?.poison||0)/2);
  return Math.floor(block*(b?.frail?.75:1))
 }
 function loseLife(g,n,active=false){
@@ -1395,7 +1395,7 @@ function nextAct(g,i){
  g.act++;g.fights=0;g.bag=null;g.lastPack=null;g.unknown={fight:10,shop:3,chest:2};g.phase="map";g.path=[];g.map=makeMap(g.a);g.b=null;g.room=null;g.lastElite=null
 }
 const hitsAll=(c,b)=>c.all||(isSpike(c.id)&&b?.embers>0);
-const targeted=(c,b)=>!hitsAll(c,b)&&(c.hit!=null||!!(c.clash||c.poison||c.weak||c.vul||c.mark));
+const targeted=(c,b)=>!hitsAll(c,b)&&(c.hit!=null||!!(c.clash||c.brewPoison||c.poison||c.weak||c.vul||c.mark));
 const persistentEffects=["splitFire","ironPulse","breakWard","spikeHeat","spikeWard","spikeHeal","attackWard","roar","str","dex","mist","armor","thorn","ward","energy","echo","watch","reserve","focus","temper","forge","carry","scavenge","bloodRage","bloodShield","quiver","serrate","spite","march","drum","embers","memory","venom","drizzle","phaseGuard","stencil","phaseVigor","archive","twilight","insight"];
 function onKill(b,alive){
  if(b.spool&&alive>b.foes.filter(f=>f.hp>0).length){b.spool=false;b.energy++;draw(b,1)}
@@ -1500,14 +1500,14 @@ function play(g,i,j,onHit){
      const before=f.hp,shield=f.block,raw=cardHit(c,b,f);
      damage(f,raw);if(c.drain)heal(g,before-f.hp);f.shellReady=false;f.hitsTaken=(f.hitsTaken||0)+1;
      if(f.mark)f.mark--;
-     f.poison+=b.venom+(c.venomPerHit||0);
+     f.poison+=(before>f.hp?b.venom:0)+(c.venomPerHit||0);
      onHit?.(k,before-f.hp,f.hp,f.block,raw,shield-f.block)
    }
    if(!f.hp)return;
    if(c.brewPoison)f.poison*=2;
    for(const key of bad)f[key]+=c[key]||0;
    if(c.mark)f.mark+=c.mark;
-   if(c.tickPoison){f.hp=Math.max(0,f.hp-f.poison);f.windup=Math.max(0,f.windup-f.poison)}
+   if(c.tickPoison){const tick=Math.ceil(f.poison/2);f.hp=Math.max(0,f.hp-tick);f.windup=Math.max(0,f.windup-tick)}
  });
  let bonus=0;
  if(c.hit!=null){

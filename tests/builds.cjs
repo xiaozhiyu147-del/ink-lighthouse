@@ -1,5 +1,5 @@
 const assert=require("node:assert/strict");
-const {newRun,enter,Cards,play,chooseHand,endTurn,cardHit,battleStart,pools,updateBattle}=require("../engine.js");
+const {newRun,enter,Cards,forecast,targeted,play,chooseHand,endTurn,cardHit,battleStart,pools,updateBattle}=require("../engine.js");
 function setup(hand,hero="keeper"){
  const g=newRun(0,hero,true);enter(g,0);
  const b=g.b,f=b.foes[0];f.max=f.hp=500;b.hand=hand.slice();b.energy=12;
@@ -7,6 +7,32 @@ function setup(hand,hero="keeper"){
  return {g,b,f,cast}
 }
 const star=hand=>setup(hand,"stargazer");
+for(const plus of ["","+"]){
+ const {g,b,f,cast}=star(["toxin","steep","bite"].map(id=>id+plus));
+ b.energy=3;f.moves=[{block:0}];
+ cast("toxin"+plus);assert.equal(f.poison,plus?7:5);
+ assert(targeted(Cards["steep"+plus],b));
+ cast("steep"+plus);assert.equal(f.poison,plus?14:10);assert(b.out.includes("steep"+plus));
+ assert.equal(b.energy,plus?2:1);
+ f.block=20;
+ const tick=plus?9:6,stacks=plus?17:12;
+ assert.equal(forecast(g,0,0).loss,tick);
+ cast("bite"+plus);assert.deepEqual([f.hp,f.poison],[500-tick,stacks]);
+ endTurn(g);assert.deepEqual([f.hp,f.poison],[500-tick-stacks,stacks-1])
+}
+for(const plus of ["","+"]){
+ const {g,b,f,cast}=star(["pest"+plus,"shine","fog"+plus]);
+ cast("pest"+plus);assert.equal(f.poison,0);
+ f.block=3;cast("shine");assert.equal(f.poison,2);
+ cast("fog"+plus);assert.equal(f.poison,2);endTurn(g);
+ assert.equal(f.poison,plus?4:3)
+}
+{
+ const {b,f,cast}=star(["steep","web","venomArrow"]);
+ cast("steep");assert.equal(f.poison,0);f.poison=5;
+ cast("web");assert.equal(b.block,9);assert.equal(f.poison,6);
+ cast("venomArrow");assert.equal(f.hp,488)
+}
 {
  const {b,cast,f}=setup(["guard","gate","bash"]);
  cast("guard");cast("gate");assert.equal(b.block,11);cast("bash");assert.equal(f.hp,484);

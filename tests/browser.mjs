@@ -48,7 +48,7 @@ assert.notEqual(await js("performance.timeOrigin"),started);
 assert.deepEqual(await js("[g.hp,g.b.turn,g.b.energy,g.b.hand.length]"),[77,2,3,5]);
 
 await js(readFileSync("tests/run.js","utf8"));
-assert.deepEqual(await js("[traverse(0,0).phase,traverse(20,53).phase,traverse(20,631,'stargazer').phase]"),['won','won','won']);
+assert.deepEqual(await js("[traverse(0,0).phase,traverse(20,53).phase,traverse(20,3915,'stargazer').phase]"),['won','won','won']);
 await js("g=newRun(20);g.bossPlan=[0,0,0,3];g.act=3;g.path=Array(15).fill(0);enter(g,0);g.b.foes[0].hp=1;g.b.hand=['cut'];render();act('play',0);true");
 await wait(700);
 assert.equal(await js("g.phase"),"duel");

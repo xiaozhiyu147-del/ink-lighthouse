@@ -36,7 +36,7 @@ for(const hero of ["stargazer","keeper"]){
 }
 {
  const {b,use,drop,f,g}=setup(["riffle","ring","toxin","bow","needle"]);
- use("riffle");drop("ring");drop("toxin");assert.deepEqual([b.tossed,f.mark,f.poison],[2,3,3]);use("bow");
+ use("riffle");drop("ring");drop("toxin");assert.deepEqual([b.tossed,f.mark,f.poison],[2,3,1]);use("bow");
  assert.equal(f.hp,500-18-3-1);endTurn(g);assert.equal(cardCost(Cards.needle,b),1)
 }
 {
