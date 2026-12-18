@@ -86,130 +86,42 @@ function toast(t){
  notice=setTimeout(()=>$("#toast").classList.remove("show"),1900)
 }
 
-const artBox=[
- [[0,45,461,451],[465,59,559,438]],[[0,516,428,440],[433,516,591,440]],[[0,969,378,561],[380,970,644,560]],
- [[5,40,459,460],[471,37,553,463]],[[0,533,488,431],[493,533,531,431]],[[0,964,430,570],[430,964,594,570]],
- [[0,20,471,463],[471,20,553,463]],[[0,485,419,475],[420,485,604,475]],[[0,964,465,571],[467,964,557,571]]
-];
-// Frame bounds in atlas coordinates (260 × 390). Each pair uses the same scale.
-const frames=[
- [[6,10,114,112],[120,10,140,112]],[[9,128,93,122],[102,128,158,122]],[[0,260,103,118],[103,260,157,118]],
- [[2,5,116,116],[118,5,142,116]],[[3,125,100,119],[103,125,157,119]],[[0,248,112,129],[112,248,148,129]],
- [[3,18,104,101],[107,18,153,101]],[[0,130,105,115],[105,130,155,115]],[[0,267,105,99],[105,267,155,99]],
- [[9,16,112,104],[121,16,139,104]],[[0,145,110,99],[110,145,150,99]],[[5,257,95,121],[100,257,160,121]],
- [[3,18,111,94],[114,18,146,94]],[[6,126,109,111],[115,126,145,111]],[[3,244,103,142],[106,244,154,142]],
- [[1,9,101,108],[102,9,158,108]],[[1,123,105,122],[106,123,154,122]],[[2,253,96,130],[98,253,162,130]],
- [[5,1,104,120],[109,1,151,120]],[[4,122,102,126],[106,122,154,126]],[[0,250,85,139],[85,250,175,139]],
- [[10,20,103,101],[113,20,147,101]],[[1,128,114,122],[115,128,145,122]],[[3,266,95,112],[98,266,162,112]],
- [[12,18,105,100],[117,18,143,100]],[[9,138,105,100],[114,138,146,100]],[[1,258,118,114],[119,258,141,114]],
- [[0,3,100,116],[100,3,160,116]],[[0,134,98,113],[98,134,162,113]],[[0,260,95,126],[95,260,165,126]],
- [[9,14,99,101],[108,14,152,101]],[[10,132,102,104],[112,132,148,104]],[[4,246,97,126],[101,246,159,126]]
-];
 // These sheets are indexed by name to preserve the battle rules in older saves.
 const bestiaryNames=["山脊狼王","幼狼","棘背狼","雾哨","拦路贼","蝙蝠","月哨","赤羽决斗士","碎瓷蟹","护航铁螯","潮灯","电光水母","潮底灯","灯笼水母","缚潮女巫","鱼市恶霸","扛锚手","拖锚船长","铜鸟","逆羽","上弦鸟","左旋发条","右旋发条","猫头鹰","吞书者","黄铜审判官","锈钟","倒走的钟","暮钟裁决者","孢子兵","草尖射手","橡木卫兵","棘巢猎手","河豚护卫","墨汁画师","乌墨学徒","浪尖哨兵","齿轮犬","活页咒典","炉火童子","持耙鼠兵","草叉手","长枪鼠将","扑击手","鼠骑队长","滚刀车","脱粒机","磨坊齿轮","谷仓门卫","荆轮","铁齿收割王","打谷机","掷石鸦","麦田暗哨","稻草使者","麦垛黑爵","榛子卫兵","荆冠卫士","盾果骑士","嫩枝剑士","橡木圣骑","花冠近卫","迷香蛾","花间信使","毒粉散播者","树梢扑翼","夜香蝶后","荆背獠牙","花丛伏兵","藤蔓幼猪","绯红獠牙","蔷薇公爵","甲板炮兵","红嘴号手","掌旗鹦鹉","狙击炮手","红羽炮长","桅顶哨兵","独眼鲨","绳索水手","巡舱刀手","破船刀客","黑潮大副","提火桶","双管火桶","重桶护卫","铁钉炸桶","爆破手","王庭长枪","贝壳伏兵","浮光守卫","珍珠骑士","宝珠守望","幻音海马","深海歌者","吹泡手","金鳍吹奏者","颂潮乐师","涌潮号手","斑斓重钳","浅滩护卫","断刃螯虾","毒刺龙虾","铁钳将军"];
-let wonderSerial=0;
+function oilFigure(sheet,x,y,cols,rows,action){
+ const atlas={
+   horde0:[[0,265,474,726,975,1254],[0,250,490,724,975,1254]],
+   horde1:[[0,259,495,759,1012,1265],[0,248,497,730,974,1243]],
+   horde2:[[0,255,501,752,1003,1254],[0,247,498,749,986,1254]],
+   horde3:[[0,253,507,758,1014,1268],[0,252,496,744,982,1240]],
+   brine:[[0,620,1312],[0,572,1199]],
+   ritual:[[0,512,1024,1536],[0,486,1024]],
+   monarch:[[0,512,1024,1536],[0,508,1024]]
+ };
+ const [xx,yy]=atlas[sheet],w=xx[x+1]-xx[x],h=yy[y+1]-yy[y];
+ const px=xx[x]*100/(xx.at(-1)-w),py=yy[y]*100/(yy.at(-1)-h);
+ cols=xx.at(-1)/w;rows=yy.at(-1)/h;
+ return '<i class="sprite painted '+sheet+(action?' lunge':'')+'" style="background-size:'+cols*100+'% '+rows*100+'%;background-position:'+px+'% '+py+'%"></i>'
+}
 function darkSprite(id,action){
- const ink="#262236",gold="#f3b951",bone="#fff0c9",berry="#b13f59",sea="#389695",night="#474573",leaf="#497967";
- const path=(d,c="none",w=3)=>'<path d="'+d+'" fill="'+c+'" stroke-width="'+w+'"/>',dot=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
- const group=(tr,s)=>'<g transform="'+tr+'">'+s+'</g>';
- const fan=(n,fn)=>Array.from({length:n},(_,j)=>fn(j)).join("");
- const pair=fn=>fn+group("translate(200 0) scale(-1 1)",fn);
- const gem=(x,y,r,c)=>path("M"+x+" "+(y-r)+"l"+r*.65+" "+r+" -"+r*.65+" "+r+" -"+r*.65+" -"+r+"Z",c);
- const dial=(x,y,r)=>dot(x,y,r,gold)+dot(x,y,r*.85,bone)+fan(12,j=>group("rotate("+30*j+" "+x+" "+y+")",path("M"+x+" "+(y-r*.82)+"v"+r*.15,ink,2)))+path("M"+x+" "+(y-r*.62)+"v"+r*.62+"l-"+r*.52+" "+r*.3);
- const petals=(x,y,n,r,c)=>group("translate("+x+" "+y+")",fan(n,j=>group("rotate("+360*j/n+")",path("M0 0Q-"+r*.7+" -"+r*.8+" 0 -"+r+"Q"+r*.7+" -"+r*.8+" 0 0",c,2)))+dot(0,0,r*.29,gold));
- const sway=action?14:0;
- const tendrils=(c,n)=>fan(n,j=>group("translate("+(46+j*108/(n-1))+" 0)",path("M0 94q"+(24-j*6-sway)+" 29 -10 53t-6 "+(24+j%3*6),ink,10)+path("M0 94q"+(24-j*6-sway)+" 29 -10 53t-6 "+(24+j%3*6),c,5)+gem(-16,172+j%3*6,6,gold)));
- const legs=pair(fan(3,j=>group("rotate("+(-15+j*17+sway)+" 90 107)",path("M91 110L"+(40-j*9)+" 56 7 161 42 78 86 123Z",j%2?berry:night)+dot(37-j*8,67,5,gold))));
- const crown=path("M70 57L61 23 87 42 100 8 111 42 140 21 131 57Z",gold)+gem(100,41,9,berry);
- const bell=path("M37 139Q65 122 61 79Q61 38 100 39Q140 40 140 84Q135 109 164 139Z",night)+path("M57 81Q97 92 143 81M50 121Q96 135 152 121",gold,5)+path("M36 139Q100 127 164 139Q103 171 36 139Z",ink)+dot(100,153,13,gold);
- let body="";
- switch(id){
- case 0:
-   body=legs+path("M99 20Q39 19 54 89L99 165Q178 70 137 36Z",night)+pair(path("M100 32L65 64 100 130M100 34V133M69 52Q91 79 100 53M59 80Q84 105 100 77M76 111Q94 122 100 105","none",2).replace('fill="none"','stroke="#fce0a2"'))+crown+gem(100,89,24,berry)+gem(100,89,11,bone)+dot(100,160,10,bone);break;
- case 1:
-   body=pair(fan(5,j=>group("rotate("+j*12+" 94 141)",path("M100 148Q36 96 38 13Q51 64 89 75Z",j%2?gold:bone))))+path("M29 168Q81 47 113 23L70 171Z",leaf)+path("M27 56Q77 -24 175 56Q88 24 58 89Z",berry)+dial(100,104,34)+pair(path("M98 141L50 183 94 164Z",gold));break;
- case 2:
-   body=pair(path("M88 92L40 178 57 181 92 137 85 189 97 180 104 115Z",night)+path("M88 92L44 60 16 21 35 36 31 8 45 40 65 57 60 14 77 49 94 69Z",leaf)+petals(37,40,6,20,berry)+petals(71,27,5,14,bone))+path("M48 91Q100 40 152 91L120 145 80 145Z",leaf)+petals(100,99,9,49,bone)+gem(100,99,18,berry);break;
- case 3:body=tendrils(sea,7)+path("M16 96Q23 41 100 15Q171 34 184 96Q139 142 16 96Z",sea)+pair(path("M100 16Q47 39 54 105L100 90Z",night))+fan(5,j=>dot(43+j*28,97,8,bone))+gem(100,57,32,gold);break;
- case 4:body=tendrils(night,6)+path("M14 99Q56 134 188 86L147 139 62 146Z",berry)+path("M102 114V7M57 109V26M149 93V38","none",6)+fan(3,j=>group("translate("+(12+j*46)+" "+(j===1?0:17)+")",path("M43 16Q4 40 0 84L55 82Q34 54 43 16Z",night)+gem(28,61,12,gold)))+fan(5,j=>dot(66+19*j,123-j*2,5,gold));break;
- case 5:body=tendrils(berry,5)+fan(9,j=>group("rotate("+(j-4)*19+" 100 134)",path("M100 135Q61 65 100 15Q138 57 100 135Z",j%2?berry:bone)))+dot(100,94,37,sea)+dot(91,83,21,bone)+path("M28 123Q83 202 172 122Q91 144 28 123Z",gold);break;
- case 6:body=legs+path("M44 158L51 77 73 62 60 14H88L98 47 114 14H144L131 70 157 151Z",berry)+path("M38 155H160L141 178H60Z",night)+dot(98,106,40,ink)+group("translate(54 57) scale(.9)",sigil(3))+pair(path("M50 92L21 66 12 115 43 144Z",gold));break;
- case 7:body=fan(13,j=>group("translate("+(174-12*j)+" "+(122+33*Math.sin(j*.47)-j*3)+") rotate("+(-j*5)+")",path("M0 21L-23 -16 1 -6 23 -17 16 16Z",j%3?bone:berry)+path("M0 -6V19M6 0L16 -6","none",1.6)))+path("M45 62L1 86 46 89 16 112 71 94 74 49 111 16 53 40Z",night)+gem(53,65,10,gold);break;
- case 8:body=pair(path("M99 69Q14 9 20 52L48 81 8 73 57 114 25 127 86 141Z",night))+path("M50 183L100 42 147 187 100 165Z",berry)+dial(100,78,57)+gem(100,151,33,gold);break;
- case 9:body=pair(path("M65 95Q8 73 39 14Q-4 103 57 171L40 186 86 164Z",berry))+bell+crown+gem(100,102,16,gold);break;
- case 10:body=tendrils(sea,4)+path("M183 42Q152 126 110 96Q78 76 124 58Q172 43 172 124Q132 196 81 129L26 90 15 16Q68 78 102 106Q158 157 144 98Z",gold)+path("M13 14Q-2 86 56 105Q70 39 13 14Z",night)+dot(135,80,11,bone);break;
- case 11:body=pair(path("M98 86Q8 142 32 179L87 130 71 182 103 159Z",leaf))+petals(100,85,12,77,berry)+petals(100,85,8,53,gold)+petals(100,85,6,34,berry)+gem(100,85,17,bone);break
- }
- const uid="wonder"+(++wonderSerial);
- const texture='<defs><filter id="'+uid+'" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feTurbulence baseFrequency=".07" numOctaves="3" result="grain"/><feDisplacementMap in="SourceGraphic" in2="grain" scale="3.6" xChannelSelector="R" yChannelSelector="G" result="rough"/><feTurbulence type="fractalNoise" baseFrequency=".48" numOctaves="2"/><feColorMatrix type="saturate" values="0"/><feComposite in2="rough" operator="in"/><feBlend in2="rough" mode="soft-light"/></filter><pattern id="'+uid+'h" width="5" height="7" patternTransform="rotate(33)" patternUnits="userSpaceOnUse"><path d="M0 1V7" stroke="#261837" stroke-width="1.25"/></pattern></defs>';
- const shade=body.replace(/fill="(?!none)[^"]+"/g,'fill="url(#'+uid+'h)"').replace(/stroke-width="[\d.]+"/g,'stroke-width="0.6"');
- body='<g filter="url(#'+uid+')">'+body+'<g opacity=".33" transform="translate(1.25 1)">'+shade+'</g></g>';
- return '<svg class="sprite wonder" viewBox="0 0 200 200" stroke="'+ink+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'+texture+group(action?"translate(-13 16) rotate(-12 100 110)":"translate(0 0)",body)+'</svg>'
+ const n=id%6;
+ return oilFigure(id<6?"monarch":"ritual",n%3,Math.floor(n/3),3,2,action)
 }
 function monsterSprite(f,action=0){
  if(f.name==="暮钟裁决者")return darkSprite(9,action);
- if(f.name==="雾笛手")return darkSprite(10,action);
- if(f.name==="蔷薇公爵")return darkSprite(11,action);
  const i=bestiaryNames.indexOf(f.name);
  if(i<0)return sprite(f.art,action);
- const attackType=[37,39,32].includes(f.art)?12:[41,35,11].includes(f.art)?13:[34,36,33].includes(f.art)?14:[40,42,21].includes(f.art)?10:[10,19,20].includes(f.art)?11:[13,14,23,15].includes(f.art)?15:8;
- return '<i class="sprite folk folk'+Math.floor(i/16)+'" style="background-position:'+i%4*100/3+'% '+Math.floor(i%16/4)*100/3+'%">'+(action?'<i class="beastSwing folk6" style="background-position:'+attackType%4*100/3+'% '+Math.floor(attackType/4)*100/3+'%"></i>':'')+'</i>'
+ if(i>=100)return oilFigure("brine",i%2,Math.floor((i-100)/2),2,2,action);
+ return oilFigure("horde"+Math.floor(i/25),i%5,Math.floor(i%25/5),5,5,action)
 }
 function sprite(n,action=0){
- const boss=[6,25,28,7,26,29,8,27,30].indexOf(n);
+ const boss=[6,25,28,7,26,29,8,27,30,15].indexOf(n);
  if(boss>=0)return darkSprite(boss,action);
- if(n>=10){
-   const pair=frames[n-10],sheet=["coast","clockwork","meadow","salt","vault","wardenInk","regentInk","wheatFolk","groveFolk","deckFolk","reefFolk"][Math.floor((n-10)/3)];
-   const [x,y,w,h]=pair[action],scale=100/Math.max(...pair[0].slice(2));
-   return `<i class="sprite ${sheet}" style="width:${w*scale}%;height:${h*scale}%;background-size:${26000/w}% ${39000/h}%;background-position:${x*100/(260-w)}% ${y*100/(390-h)}%"></i>`
- }
- if(n===9)return '<i class="sprite astro '+(action?'casting':'idle')+'"></i>';
- const [x,y,w,h]=artBox[n][action];
- const scale=100/Math.max(...artBox[n][0].slice(2));
- return `<i class="sprite sheet${Math.floor(n/3)}" style="width:${w*scale}%;height:${h*scale}%;background-size:${102400/w}% ${153600/h}%;background-position:${x*100/(1024-w)}% ${y*100/(1536-h)}%"></i>`
-}
-// Small ink illustrations shared by the story cards and the larger stage puppets.
-function sigil(i){
- const ink="#282038",pale="#fff2c8",gold="#ffc34c",red="#ee7249",blue="#5cbebb",violet="#9272b6";
- const p=(d,c="none")=>'<path d="'+d+'" fill="'+c+'"/>',o=(x,y,r,c)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+c+'"/>';
- const ring=(n,shape)=>Array.from({length:n},(_,k)=>'<g transform="rotate('+360*k/n+' 50 50)">'+shape+'</g>').join("");
- const shard=p("M50 49Q32 22 50 5Q66 28 50 49",violet)+p("M50 43V16");
- const art=[
- p("M50 68Q23 77 52 81T33 94M21 81Q7 78 12 70M70 65Q88 58 90 39")+p("M48 5L85 28 50 71 16 32Z",red)+p("M48 5L50 71 16 32 85 28Z",gold)+p("M36 69L27 61 23 75Z",blue),
- ring(6,p("M36 9L51 2 65 10V26L51 34 36 26Z",gold))+p("M17 31L50 23 83 32Q84 72 50 92Q15 78 17 31Z",blue)+p("M50 30V82Q25 64 26 39Z",pale),
- ring(5,p("M50 33L39 5 51 16 61 5Z",gold))+o(50,50,28,ink)+p("M50 19L57 43 80 50 58 58 50 81 43 57 23 50 42 42Z",gold),
- p("M47 90Q5 78 25 34L40 47Q55 31 49 4Q90 40 78 70Q68 94 47 90Z",red)+p("M43 89Q26 74 55 41Q49 61 66 65Q67 88 43 89",gold)+p("M9 72L91 52M15 87L88 69"),
- p("M9 51Q30 10 74 43L91 23 87 76 74 55Q24 88 9 51Z",blue)+p("M30 32L53 14 65 35M27 69L57 83 66 61M36 33L52 63 62 38 74 55",pale)+o(25,48,4,ink),
- p("M8 78L66 18 68 6 90 28 76 31 24 90Z",pale)+p("M21 66L38 81M55 27L70 41M70 57Q77 73 89 55M79 63V41L92 35",gold)+[34,44,54].map(x=>o(x,101-x,3,ink)).join(""),
- p("M7 33L78 13 93 66 21 87Z",pale)+p("M7 33L59 56 78 13M20 86L43 50M69 36L92 66")+o(56,53,10,red)+p("M14 7L5 20M39 6L32 16M79 80L72 92"),
- o(50,17,12,gold)+o(50,17,5,ink)+p("M44 28V70L23 59 31 50 5 46 12 74 17 66 50 94 84 65 89 73 95 45 70 51 78 59 56 70V28Z",blue)+p("M22 31H78V41H22Z",gold),
- o(50,50,39,ink)+p("M33 20L60 40 48 53 64 65Q32 57 48 82Q19 63 45 57L33 45 49 35Z",pale)+p("M17 61L81 26",gold),
- p("M44 6H55L59 59 87 46Q82 84 50 95Q16 80 11 45L42 60Z",blue)+p("M15 53Q48 101 84 54L50 94Z",pale)+o(50,62,10,gold),
- ring(9,shard)+o(50,50,24,gold)+o(55,46,20,ink),
- p("M20 8L78 14 86 91 14 78Z",red)+p("M28 4L80 16 69 81 11 68Z",pale)+p("M36 19L66 26M33 30L63 37M29 41L50 46M43 75L83 25 84 49Z",blue),
- ring(6,p("M50 50V7M39 15L50 27 61 15M36 29L50 42 64 29"))+o(50,50,10,blue),
- ring(8,p("M40 27V9H60V27Z",red))+o(50,50,30,violet)+o(50,50,15,pale)+p("M63 6L43 33 55 54 37 92"),
- p("M8 45Q29 3 69 19T74 80Q31 99 25 61Q21 25 63 32Q91 45 63 65Q39 77 39 51Q43 39 57 49",blue),
- ring(4,p("M49 52L30 19 49 5 66 26Z",violet)+p("M49 7L50 46 34 20",pale)),
- p("M11 18L46 33V8L69 37 94 28 75 61 90 82 54 69 36 95 29 70 7 72 23 48Z",violet)+p("M24 49H38L44 31 55 71 62 51H81"),
- o(50,50,42,violet)+o(50,50,33,pale)+p("M50 23V51L25 67M36 9L63 32 54 47 71 72 59 92")
- ];
- return '<g stroke="'+ink+'" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">'+art[i]+'</g>'
+ return darkSprite(n===9?11:10,action)
 }
 function drawing(id){
- if(id>=200)return '<svg class="drawing astral" viewBox="0 0 100 100">'+sigil(id-200)+'</svg>';
- if(id>=50){
-   const n=id-50;
-   return '<i class="drawing sketchArt deckArt'+Math.floor(n/16)+'" style="background-position:'+n%4*100/3+'% '+(Math.floor(n/4)%4)*100/3+'%"></i>'
- }
- if(id>=18)return '<i class="drawing '+(id<34?'forgeArt':'starArt')+'" style="background-position:'+(id-18)%4*100/3+'% '+(Math.floor((id-18)/4)%4)*100/3+'%"></i>';
- if(id===16||id===17){
-   const star=(x,y,s)=>'<path transform="translate('+x+' '+y+') scale('+s+')" fill="#ffce40" d="M0-22 6-8 21-5 10 5 13 20 0 12-14 19-11 4-21-7-6-8Z"/>';
-   const stars='<path fill="#5561ac" d="M65 9Q16 9 11 52C13 86 57 101 82 66Q41 73 40 38Q42 19 65 9Z"/><path d="M21 48q0 26 27 30M25 35l-3 5m41 39-9 1"/>'+star(69,36,.87)+star(48,16,.35)+star(86,57,.35);
-   const beams='<path fill="#ec8b48" d="M7 87L70 14 55 54ZM26 94L78 62 64 84zM5 63L24 20 37 32Z"/><path d="M7 73l35-40M27 80l32-31M41 89l36-18"/>'+star(70,27,.94)+star(29,23,.56)+star(79,71,.66);
-   return '<svg class="drawing astral" viewBox="0 0 100 100" aria-hidden="true"><g stroke="#27222b" stroke-width="4">'+(id===16?stars:beams)+'</g></svg>'
- }
- return '<i class="drawing" style="background-position:'+id%4*100/3+'% '+Math.floor(id/4)*100/3+'%"></i>'
+ const n=id>=200?id-26:id;
+ return '<i class="drawing oilArt relics'+Math.floor(n/49)+'" style="background-position:'+n%7*100/6+'% '+(Math.floor(n/7)%7)*100/6+'%"></i>'
 }
 const itemIcon=k=>'<span class="item symbol'+Object.keys(relics).indexOf(k)%5+'">'+icon(relics[k][2])+'</span>';
 const bottle=p=>'<span class="bottle" style="--fill:'+(p?potions[p][2]:"transparent")+'">'+icon('potion')+'</span>';
