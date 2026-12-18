@@ -46,7 +46,7 @@ for(const [id,total] of [['shine',21],['shine+',28]]){
 }
 for(const hero of ['keeper','stargazer']){
  const r=newRun(0,hero,true);enter(r,0);r.hp=60;r.b.foes[0].hp=2;
- play(r,0,0);assert.equal(r.phase,'loot');assert.equal(r.hp,has(r,'lamp')?66:60);
+ play(r,0,0);assert.equal(r.phase,'loot');assert.equal(r.hp,60);
  assert(!r.loot.cards.some(k=>/stars|shine/.test(k)))
 }
 console.log('Star combat checks passed')

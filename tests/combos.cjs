@@ -32,12 +32,12 @@ for(const hero of ["stargazer","keeper"]){
  use("chart");assert(b.choice);assert.equal(b.energy,2);drop("aim");assert.equal(b.energy,3);
  assert.equal(cardCost(Cards.needle,b),0);assert.equal(cardCost(Cards.moon,b),0);
  b.energy=0;use("needle");use("moon");assert.equal(b.energy,0);
- assert.equal(b.foes[0].hp,hp-12);assert.equal(b.block,11)
+ assert.equal(b.foes[0].hp,hp-11);assert.equal(b.block,9)
 }
 {
  const {b,use,drop,f,g}=setup(["riffle","ring","toxin","bow","needle"]);
  use("riffle");drop("ring");drop("toxin");assert.deepEqual([b.tossed,f.mark,f.poison],[2,3,3]);use("bow");
- assert.equal(f.hp,500-24-3-1);endTurn(g);assert.equal(cardCost(Cards.needle,b),1)
+ assert.equal(f.hp,500-18-3-1);endTurn(g);assert.equal(cardCost(Cards.needle,b),1)
 }
 {
  const {g,b,use,drop}=setup(["flick","guard","cut"]);use("flick");const stats=[b.energy,b.vigor,b.block,b.flow];
@@ -53,26 +53,26 @@ for(const hero of ["stargazer","keeper"]){
  use("flick");drop("skimmer");assert.equal(b.flow,4)
 }
 {
- const {g,b,use,drop}=setup(["temper","coal","poker","bank","guard"],"keeper");
- use("temper");drop("coal");assert.equal(b.energy,3);assert(!b.hand.includes("spike"));
- use("poker");assert.equal(b.flow,3);use("bank");assert.equal(b.energy,2);
- endTurn(g);assert.equal(cardCost(Cards.bank,b),1)
+ const {g,b,use,drop}=setup(["temper+","coal","poker","bank","guard"],"keeper");
+ use("temper+");drop("coal");assert.equal(b.energy,2);assert(!b.hand.includes("spike"));
+ use("poker");use("bank");assert.equal(b.energy,0);assert(b.hand.includes("spike"));
+ endTurn(g);assert.equal(cardCost(Cards.bank,b),1);assert(b.hand.includes("spike"))
 }
 {
- const {b,use,drop}=setup(["temper","barbs","spark","guard"],"keeper");
- use("temper");drop("barbs");assert.equal(b.thorn,2);use("spark");assert.equal(b.flow,2)
+ const {b,use}=setup(["temper","barbs"],"keeper");
+ use("temper");assert(!b.choice);assert(b.out.includes("barbs"));assert.equal(b.block,7)
 }
 {
  const {b,f,use}=setup(["rivets","follow","guard"],"keeper");
- use("rivets");assert.equal(cardCost(Cards.follow,b),1);use("spike");use("follow");assert.equal(f.hp,477);assert.equal(b.energy,2)
+ use("rivets");assert.equal(cardCost(Cards.follow,b),1);use("spike");use("follow");assert.equal(f.hp,479);assert.equal(b.energy,1)
 }
 {
  const {b,use}=setup(["redEdge","ironHeart","grudge"],"keeper");
- use("redEdge");use("ironHeart");use("grudge");assert.deepEqual([b.energy,b.block,b.flow],[1,11,1])
+ use("redEdge");use("ironHeart");use("grudge");assert.deepEqual([b.energy,b.block,b.flow],[0,0,0])
 }
 {
  const {g,b,use}=setup(["guard","guard","guard"],"keeper");
- use("guard");use("guard");use("guard");assert.equal(b.block,15);assert.equal(b.hand.length,0);
+ use("guard");use("guard");use("guard");assert.equal(b.block,15);assert.deepEqual(b.hand,["spike"]);
  g.relic.push("liner");battleStart(g);assert.equal(g.b.hand.at(-1),"spike")
 }
 console.log("Pass: normal draw and energy, discard vs reshuffle, no implicit hero perks, active discard and exhaust combos");

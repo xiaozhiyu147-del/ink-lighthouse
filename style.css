@@ -576,3 +576,16 @@ header .bottle svg{filter:drop-shadow(0 0 1.5px #ecd6aa)}
 }
 
 .outcast0{background-image:url("assets/outcast0.webp")}.outcast1{background-image:url("assets/outcast1.webp")}
+
+.actor.trio{--size:min(17vw,28vh)}
+.actor.trio.large{--size:min(20vw,32vh)}
+.trio .info{width:min(16vw,23vh)}
+.trio .intent{max-width:20vw;font-size:min(1.12em,2vh);flex-wrap:wrap;gap:.15em}
+.trio .tags{max-width:20vw}
+@media(max-aspect-ratio:1/1){
+ .actor.trio{--size:19vw}.actor.trio.large{--size:23vw}
+ .trio .intent,.trio .mark,.trio .unitname{font-size:min(2.6vw,14px)}
+ .trio .info{width:18.4vw}.trio .bar>span{font-size:2.2vw}
+ .trio .tags .poison{white-space:normal}
+ .field:has(.trio) .actor.hero{--size:30vw}
+}

@@ -50,7 +50,7 @@ let prefs={sound:true,fast:false,wins:{keeper:[],stargazer:[]},last:0};
 try{Object.assign(prefs,JSON.parse(localStorage.getItem(key+"prefs")));g=JSON.parse(localStorage.getItem(key))}catch{}
 g??={phase:"cover",a:prefs.last,hero:"stargazer"};pending=g.a;
 g.hero??=g.phase==="cover"?"stargazer":"keeper";
-updateBattle(g.b);
+updateBattle(g.b);if(g.b){g.b.lamp=has(g,"lamp");g.b.made??=0}
 if(g.shop?.relics?.some(it=>goldRelics.has(it.id))){
  const stock=g.shop.relics.filter(it=>!goldRelics.has(it.id));
  const safe=Object.keys(relics).filter(k=>relicRank(k)>=0&&relicRank(k)<3&&!goldRelics.has(k)&&!has(g,k)&&!stock.some(it=>it.id===k)&&!exclusive[g.hero==="keeper"?"stargazer":"keeper"].includes(k));
@@ -137,6 +137,7 @@ function panel(title,sub,content,cl=""){
 }
 function hitLine(c,b,f){
  const n=timesFor(c,b);
+ if(!n)return c.hit+"×"+(b?0:c.xCost?"X":"本轮生成盾刺数");
  const hits=Array.from({length:n},(_,h)=>cardHit(c,b,f?{...f,shellReady:!h&&f.shellReady,mark:Math.max(0,f.mark-h)}:null));
  if(hits.every(v=>v===hits[0]))return hits[0]+(n>1?"×"+n:"");
  return hits.join("+")
@@ -161,7 +162,7 @@ function desc(c,b,target=-1){
  if(c.curse)return c.note;
  const d=[],live=b?.foes.filter(f=>f.hp>0),f=target>=0?b.foes[target]:live?.length===1?live[0]:null;
  const extra=b?.flow>0;
- if(c.hit)d.push((c.all?"全体":"")+hitLine(c,b,f)+" 伤害");
+ if(c.hit!=null&&(!c.shield||b||c.hit))d.push((hitsAll(c,b)?"全体":"")+hitLine(c,b,f)+" 伤害");
  if(c.block)d.push(cardBlock(c,b,f)+" 格挡");
  if(c.vigor)d.push((c.vigor+(extra?c.flowVigor||0:0)+(b?.focus||0)+Number(!!b&&has(g,"lens")&&!b.infused))+" 活力");
  if(c.brewPoison)d.push("已有中毒翻倍");
@@ -186,7 +187,19 @@ function desc(c,b,target=-1){
  if(c.burnDraw)d.push("本轮消耗过牌抽 "+c.burnDraw+" 张");
  if(c.lossDraw)d.push("本轮失血后抽 "+c.lossDraw+" 张");
  if(c.scaling)d.push("力量按 "+c.scaling+" 倍计算");
- if(c.shield)d.push(b?"已加格挡值":"伤害加上格挡值");
+ if(c.shield)d.push(c.hit===0?"伤害等于格挡值":b?"已加格挡值":"伤害加上格挡值");
+ if(c.clash){const x=b?b.energy+(c.xPlus||0):c.xPlus?"X+1":"X";d.push("获得 "+x+" 力量，施加 "+x+" 易伤")}
+ if(c.recover)d.push("弃牌堆选 1 张置于抽牌堆顶");
+ if(c.randomBurn)d.push("随机消耗 1 张手牌");
+ if(c.scorch)d.push("加入 1 张灼伤到手牌");
+ if(c.purgeGuard)d.push("消耗所有非攻击手牌，每张 +"+cardBlock({block:c.purgeGuard},b)+" 格挡");
+ if(c.perSpike&&b)d.push("本轮生成盾刺 "+b.made+" 张");
+ if(c.afterBurnDraw)d.push("之后抽 "+c.afterBurnDraw+" 张");
+ if(c.retain||b&&retained(b,c.id))d.push("保留");
+ if(c.drain)d.push("按实际扣血量回复生命");
+ if(c.inkBlots)d.push("抽牌堆洗入 2 张墨迹");
+ if(c.strGuard)d.push("每点力量 +"+c.strGuard+" 格挡");
+ if(c.roar)d.push("本轮易伤敌人攻击伤害减半");
  if(c.starShield)d.push(b?"已加活力值":"格挡加上活力值");
  if(c.fireBonus)d.push("每消耗 1 张 +"+c.fireBonus);
  if(c.spikeBonus)d.push("每打过 1 张盾刺 +"+c.spikeBonus);
@@ -202,15 +215,18 @@ function desc(c,b,target=-1){
  if(c.skillHits)d.push(b?.last==="技能"?"已含额外 "+c.skillHits+" 次":"上张是技能多打 "+c.skillHits+" 次");
  if(c.attackDraw)d.push("上张是攻击抽 "+c.attackDraw+" 张");
  if(c.tossHit)d.push(b?.tossed?"已含弃牌 +"+c.tossHit*b.tossed:"本轮每主动弃 1 张 +"+c.tossHit);
+ if(c.markedHit)d.push("有星印时每段 +"+c.markedHit+" 伤害");
  if(c.perMarkDraw)d.push("目标有星印抽 1 张");
  if(c.flowHits||c.flowVigor||c.flowBlock||c.flowEnergy)d.push((extra&&!c.flowEnergy?"已含抽牌加成":"本轮额外抽过牌")+(c.flowHits?"多打 1 次":c.flowEnergy?"返 1 能量":" +"+(c.flowVigor||c.flowBlock)));
  const effects={
   armor:"回合开始 +# 格挡",mist:"回合开始全体 +# 中毒",temper:"每回合首次主动消耗 +# 力量",
-  forge:"每消耗 1 张 +# 格挡",carry:"每回合保留至多 # 格挡",scavenge:"每回合前 2 次主动消耗各抽 # 张",
+  spikeHeat:"本轮盾刺伤害 +#",splitFire:"保留盾刺，每轮首张盾刺 +# 伤害",ironPulse:"每次失血下轮 +# 格挡",
+  attackWard:"本轮每打出攻击 +# 格挡",spikeWard:"本轮每消耗盾刺 +# 格挡",spikeHeal:"本轮每打出盾刺回复 # 生命",breakWard:"每回合开始失去 2 生命，+# 格挡",
+  forge:"每生成盾刺 +# 格挡",carry:"每回合保留至多 # 格挡",scavenge:"每回合前 2 次主动消耗各抽 # 张",
   watch:"每回合首张技能 +# 格挡",echo:"每回合首次攻击后 +# 活力",reserve:"每回合首次多段攻击抽 # 张",
-  focus:"卡牌给予的活力 +#",bloodRage:"每轮首次失去生命 +# 力量",bloodShield:"每次失去生命 +# 格挡",
+  focus:"卡牌给予的活力 +#",bloodRage:"每次主动失去生命 +# 力量",bloodShield:"每次失去生命 +# 格挡",
   quiver:"回合开始生成 # 张盾刺",serrate:"盾刺伤害 +#",spite:"每受 1 段攻击 +# 格挡",march:"每回合第 2 张攻击 +# 能量",
-  drum:"回合开始 +# 力量",embers:"每主动消耗 1 张对全体打 # 点",memory:"每轮首次额外抽牌 +# 活力",
+  drum:"回合开始 +# 力量",embers:"盾刺改为全体攻击，伤害 +#",memory:"每轮首次额外抽牌 +# 活力",
   venom:"每段攻击附加 # 中毒",drizzle:"每主动弃 1 张对全体打 # 点",phaseGuard:"技能后接攻击 +# 格挡",
   stencil:"回合开始全体 +# 星印",phaseVigor:"攻击后接技能 +# 活力",archive:"每轮首次主动弃牌 +# 能量",
   twilight:"每轮首次额外抽牌 +# 格挡",insight:"回合开始多抽 # 张"
@@ -237,9 +253,9 @@ function card(id,i,action="",preview=true){
  if(c.pay)tip.push("无视格挡支付生命。生命不足时不能打出。");
  if(c.woundHit||c.woundBlock)tip.push("本场每次损失生命都计数，包括支付生命。");
  if(c.venomBlock)tip.push("格挡按目标施毒前的中毒层数计算。");
- if(c.hit&&b&&!b.choice)tip.push("敌人身上的红色数字是扣除格挡后的预计生命损失。");
+ if(c.hit!=null&&b&&!b.choice)tip.push("敌人身上的红色数字是扣除格挡后的预计生命损失。");
  if(b&&(linkActive(c,b)||c.woundHit||c.woundBlock||c.spentBlock||c.thornBonus))tip.push("亮起时已计入本次加成。");
- if(c.spikes)tip.push("盾刺是 0 费攻击，造成 4 点伤害并消耗。");
+ if(c.spikes)tip.push("盾刺是 0 费攻击，造成 3 点伤害并消耗。");
  if(c.fireBonus&&b)tip.push("已消耗 "+b.spent+" 张，伤害已计入。");
  if(c.spikeBonus&&b)tip.push("已打出 "+b.spikeCount+" 张盾刺，伤害已计入。");
  if(c.power)tip.push("能力在本场战斗内持续生效。");
@@ -249,7 +265,7 @@ function card(id,i,action="",preview=true){
  if(hand&&b.gifts?.[i])tip.push("药水生成，本回合 0 费。");
  if(compare&&action)tip.push("右键或点箭头查看升级。");
  return `<button class="card rank${c.rank??3} ${hand&&linkActive(c,b)?"linked":""} ${c.type==="攻击"?"red":c.power?"gold":c.curse?"purple":"blue"} ${id.endsWith("+")?"plus":""} ${hand&&!b.choice&&(cost>b.energy||g.hp<=(c.pay||0))?"spent":""} ${hand&&i===selected?"chosen":""}" style="--offset:${j};--rise:${j*j};--ord:${i}" ${action?'data-act="'+action+'" data-i="'+i+'"':""} ${compare?'data-card="'+id+'"':""} data-tip="${tip.join(" ")}">
- <span class="name">${c.name}</span>${compare&&action?'<span class="compareIcon" aria-label="查看升级对比" data-tip="查看升级对比 · 右键或 U"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l5-5 5 5M8 3v10"/></svg></span>':""}<span class="cost${cost<c.cost?" free":""}">${c.curse?"×":cost}</span>${drawing(c.art)}${reward?'<span class="choiceBonus">'+reward+'</span>':""}<span class="type">${c.curse?c.type:c.type+" · "+cardRank(c)}</span><span class="text ${d.replace(/<.*?>/g,"").length>30?"packed":d.replace(/<.*?>/g,"").length>16?"dense":""}"><span>${d}</span></span></button>`
+ <span class="name">${c.name}</span>${compare&&action?'<span class="compareIcon" aria-label="查看升级对比" data-tip="查看升级对比 · 右键或 U"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8l5-5 5 5M8 3v10"/></svg></span>':""}<span class="cost${cost<c.cost?" free":""}">${c.curse?"×":c.xCost&&cost!==0?"X":c.xCost&&action!=="brewTake"&&!b?.gifts?.[i]?"X":cost}</span>${drawing(c.art)}${reward?'<span class="choiceBonus">'+reward+'</span>':""}<span class="type">${c.curse?c.type:c.type+" · "+cardRank(c)}</span><span class="text ${d.replace(/<.*?>/g,"").length>30?"packed":d.replace(/<.*?>/g,"").length>16?"dense":""}"><span>${d}</span></span></button>`
 }
 function stats(){
  const z=g.path.length;
@@ -261,8 +277,8 @@ function stats(){
 }
 function intention(b,f){
  const m=intent(b,f);
- const negative=[...bad.filter(k=>m[k]).map(k=>statuses[k][0]+" "+m[k]),m.junk?"杂音 ×"+m.junk:"",m.burn?"烫伤 ×"+m.burn:""].filter(Boolean).join(" ");
- return '<div class="intent" data-tip="本轮结束后，'+f.name+'将'+[m.atk?'攻击 '+m.damage+(m.times?' × '+m.times:'')+' 点':'',m.windup?'蓄力，下次攻击额外造成 10 点伤害，可扣除其 '+m.windup+' 点生命打断':'',m.cover?'给队友 '+m.cover+' 点格挡，独自作战时给自己':'',m.block?'获得 '+m.block+' 点格挡':'',m.str?'增加 '+m.str+' 点力量':'',negative?'施加'+negative:''].filter(Boolean).join('，')+'">'+
+ const negative=[...bad.filter(k=>m[k]).map(k=>statuses[k][0]+" "+m[k]),m.junk?"杂音 ×"+m.junk:"",m.burn?"灼伤 ×"+m.burn:"",m.cleanse?"净化":"",m.rally?"合奏 +"+m.rally:""].filter(Boolean).join(" ");
+ return '<div class="intent" data-tip="'+(f.trait||'')+'本轮结束后，'+f.name+'将'+[m.atk?'攻击 '+m.damage+(m.times?' × '+m.times:'')+' 点':'',m.windup?'蓄力，下次攻击额外造成 10 点伤害，可扣除其 '+m.windup+' 点生命打断':'',m.cover?'给队友 '+m.cover+' 点格挡，落单改为进攻':'',m.block?'获得 '+m.block+' 点格挡':'',m.str?'增加 '+m.str+' 点力量':'',negative?'施加'+negative:''].filter(Boolean).join('，')+'">'+
  (m.atk?'<span class="atk">'+icon('sword')+m.damage+(m.times?'×'+m.times:'')+'</span>':'')+
  (m.cover?'<span class="ice">守护 '+m.cover+'</span>':'')+(m.windup?'<span>蓄力 '+m.windup+'</span>':'')+
  (m.block?'<span class="ice">'+icon('shield')+m.block+'</span>':'')+
@@ -354,8 +370,8 @@ function castFx(id,unitId=-1){
 }
 
 function actor(b,f,i){
- const hero=i<0,a=hero?currentHero().art:f.art,dual=b.foes.length>1;
- return `<div class="actor ${hero?"hero":"foe"} ${dual&&!hero?"dual":""} ${g.room==="boss"&&!hero?"large":""} a${a} ${!hero&&!f.hp?"dead":""}" style="left:${hero?23:dual?60+i*23:76}%" id="unit${i}" ${hero?"":'data-act="target" data-i="'+i+'"'}>
+ const hero=i<0,a=hero?currentHero().art:f.art,dual=b.foes.length>1,trio=b.foes.length===3;
+ return `<div class="actor ${hero?"hero":"foe"} ${dual&&!hero?"dual":""} ${g.room==="boss"&&!hero&&!i?"large":""} ${trio&&!hero?"trio":""} a${a} ${!hero&&!f.hp?"dead":""}" style="left:${hero?(trio?16:23):trio?45+i*21:dual?58+i*25:76}%" id="unit${i}" ${hero?"":'data-act="target" data-i="'+i+'"'}>
  ${hero?"":intention(b,f)}<div class="shadow"></div><div class="figure">${hero?sprite(a)+sprite(a,1):monsterSprite(f)+monsterSprite(f,1)}${hero?aura(b):""}</div>
  <div class="info">${unitHUD(b,f,i)}</div></div>`
 }
@@ -365,7 +381,7 @@ function battle(){
  <div class="field ${ns?"aim":""}">${actor(b,null,-1)}${b.foes.map((f,i)=>actor(b,f,i)).join("")}</div>
  <button class="job" data-act="states" data-tip="${currentHero().trait}">${g.hero==="keeper"?("盾刺 "+b.spikeCount+" · 消耗 "+b.spent):"活力 "+b.vigor+" · 弃牌 "+b.tossed}</button>
  <div class="hand ${b.choice?"selectHand":""}" style="--count:${b.hand.length}">${b.hand.map((id,i)=>card(id,i,"play")).join("")}</div>
- ${b.choice?'<div class="pickHand">'+b.choice.name+'　点选'+(b.choice.kind==="burn"?"消耗":"弃掉")+' '+b.choice.left+' 张手牌'+(b.choice.pending?.length?'<small>已选 '+b.choice.pending.map(k=>Cards[k].name).join("、")+' · 选完结算</small>':"")+'</div>':""}
+ ${b.choice&&b.choice.kind!=="recover"?'<div class="pickHand">'+b.choice.name+'　点选'+(b.choice.kind==="burn"?"消耗":"弃掉")+' '+b.choice.left+' 张手牌'+(b.choice.pending?.length?'<small>已选 '+b.choice.pending.map(k=>Cards[k].name).join("、")+' · 选完结算</small>':"")+'</div>':""}
  ${ns?'<button class="cancel" data-act="cancel">选择目标 · 点击取消</button>':""}
  <div class="energy" data-tip="能量 · 回合结束时清零">${icon("bolt")}<b>${b.energy}</b><small>/${maxEnergy(g)}</small></div>
  <button class="pile draw" data-act="draw">${icon("draw")}<b>${b.draw.length}</b><span>抽牌堆</span></button>
@@ -382,7 +398,7 @@ function fieldGuide(){
  const details=m=>[
    m.atk?"攻击 "+m.atk+(m.times?"×"+m.times:""):"",
    m.block?"格挡 "+m.block:"",m.cover?"守护 "+m.cover:"",m.str?"力量 +"+m.str:"",
-   m.windup?"蓄力 "+m.windup:"",m.junk?"杂音 ×"+m.junk:"",m.burn?"烫伤 ×"+m.burn:"",
+   m.windup?"蓄力 "+m.windup:"",m.junk?"杂音 ×"+m.junk:"",m.burn?"灼伤 ×"+m.burn:"",m.cleanse?"净化":"",m.rally?"合奏 +"+m.rally:"",
    ...bad.map(k=>m[k]?statuses[k][0]+" "+m[k]:"")
  ].filter(Boolean).join("、");
  if(room==="boss"&&g.bossPlan)row.sort((x,y)=>Number(y===g.bossPlan[act-1])-Number(x===g.bossPlan[act-1]));
@@ -392,14 +408,14 @@ function fieldGuide(){
    const info=members.map(f=>{
      const skills=Object.entries(statuses).filter(([k])=>f[k]).map(([k,[n,tip]])=>'<p><b>'+n+" "+f[k]+'</b>　'+tip+'</p>').join("");
      const moves=f.moves.map((m,t)=>'<span><i>'+(t+1)+'</i>'+details(m)+'</span>').join("");
-     return '<div class="species"><div class="sketch">'+monsterSprite(f)+'</div><div><h3>'+f.name+' <small>'+icon("heart")+f.hp+(f.block?"　初始格挡 "+f.block:"")+'</small></h3><div class="sequence">'+moves+'</div>'+skills+'</div></div>'
+     return '<div class="species"><div class="sketch">'+monsterSprite(f)+'</div><div><h3>'+f.name+' <small>'+icon("heart")+f.hp+(f.block?"　初始格挡 "+f.block:"")+'</small></h3><div class="sequence">'+moves+'</div>'+(f.trait?'<p>'+f.trait+'</p>':'')+skills+'</div></div>'
    }).join("");
    return '<article class="'+(room==="boss"&&g.bossPlan?.[act-1]===key?"thisBoss":"")+'"><div class="booklabel">'+heading+'</div>'+info+(room==="boss"&&act<3?button("viewLand","查看"+regions[act-1][key]+"的小怪",key):"")+'</article>'
  }).join("");
  return panel("怪物图鉴","进阶 "+a+"　·　按顺序循环行动，伤害为力量、虚弱和易伤生效前的基础值。",
    '<div class="indexes"><div>'+tabs(["第一幕","第二幕","第三幕"],"bookAct",act-1)+'</div><div>'+tabs(["普通战","精英","首领"],"bookRoom",fieldKind)+'</div></div>'+
    (act<3&&fieldKind!==2?'<div class="routeTabs">'+tabs(regions[act-1],"bookLand",fieldLand)+'</div>':"")+
-   '<div class="booknote">蓄力后下一击额外造成 10 点伤害，提前扣除标示的生命值可以打断。守护为同伴提供格挡，单独作战时保护自己。</div>'+
+   '<div class="booknote">蓄力后下一击额外造成 10 点伤害，提前扣除标示的生命值可以打断。守护为同伴提供格挡，落单时改为进攻。</div>'+
    '<div class="bestiary">'+entries+'</div>'+button("close","返回"),"guide")
 }
 function chart(preview){
@@ -428,19 +444,19 @@ function chart(preview){
 // The groupings are a reading guide only. Rewards still roll rarity before identity.
 const builds={
  keeper:[
-  ["坚壁盾击","先叠格挡再出盾击。闭门跟在防御后，1 费就能再叠 11 点。","iron gate bash bulwark parry wall ram keep poker swing bastion rampart bank ironHeart"],
-  ["盾刺连发","钉射生成盾刺。打出盾刺后，追斩降到 0 费，还能吃到追击加成。锯齿轮把每张盾刺从 4 伤提到 7 伤。","rivets coal follow siege skewer quiver toothed anvil grip shrapnel goad turbine charge bastion foundry"],
-  ["消耗锻炉","淬火消耗添炭可回 1 能量，消耗弹片可多抽 1 张。之后分炉抽 2 张，封炉降到 0 费。","temper spark coal barbs poker char vent bell melt kindle bank anvil grip breath phoenix banner blast rekindle foundry"],
-  ["失血反攻","血刃用 2 生命换 15 伤。接着铁心变成 0 费并提供 11 格挡，记仇打 11 点再抽 1 张。","redEdge oath hotBlood goad rouse grudge brawl ironHeart salve scarlet lifeline rekindle"],
+  ["坚壁盾击","两张防御凑到 10 格挡，长明灯生成盾刺。盾击按当前格挡造成伤害，升级后 0 费。","iron gate bash bulwark parry wall ram keep poker swing bastion rampart bank ironHeart"],
+  ["盾刺连发","钉射生成两张盾刺。分炉保留盾刺，每回合第一张多打 8 点。铸剑让盾刺攻击全体。","rivets coal follow siege skewer quiver toothed anvil grip shrapnel goad turbine charge bastion foundry"],
+  ["消耗锻炉","先开封炉，再打盾刺，每次消耗盾刺加 2 格挡。战意能一次消耗多张非攻击牌，为熔解增伤。","temper spark coal barbs poker char vent bell melt kindle bank anvil grip breath phoenix banner blast rekindle foundry"],
+  ["失血反攻","血刃用 2 生命换 15 伤。沸血给每次主动失血加 1 力量，铁心让每次失血在下轮提供 3 格挡。","redEdge oath hotBlood goad rouse grudge brawl ironHeart salve scarlet lifeline rekindle"],
   ["力量连击","先加力量再用双刃等多段牌。开山斧每点力量多打 4 点，战鼓每轮继续加力量。","twin lash follow twinEdge rage chopper morning brawl hotBlood banner charge drum scarlet storm turbine"],
-  ["荆棘反击","对付多段攻击时出刺篱。即使完全格挡也能反击，震返还会在每段后补格挡。","barbs brace vise crossGuard backlash battering thorn quake wall rampart"],
-  ["破甲重击","碎甲或突袭先上易伤。钩锁打易伤目标时，8 加 6 再乘 1.5，合计 21 点。","rush hook sweep swing openGuard breach roar shrapnel quake morning chopper fault"]
+  ["荆棘反击","对付多段攻击时出缠腕。即使完全格挡，每次受击仍会反伤 2 点，升级后反伤 4 点。","barbs brace vise crossGuard backlash battering thorn quake wall rampart"],
+  ["破甲重击","碎甲或交锋先上易伤。钩锁打易伤目标时，8 加 6 再乘 1.5，合计 21 点。","rush hook sweep swing openGuard breach roar shrapnel quake morning chopper fault"]
  ],
  stargazer:[
-  ["活力多段","先用暮色、校准等牌积累活力，留给明耀或星瀑。每点活力对五段攻击合计增加 5 伤。","aim pin dusk swirl chart veil glide needle fall orbit deep misty echo pearl comet prism cascade flare tide equinox meteor deluge lumen"],
+  ["活力多段","先用暮色、校准等牌积累活力，留给明耀或星瀑。每点活力对四段攻击合计增加 4 伤。","aim pin dusk swirl chart veil glide needle fall orbit deep misty echo pearl comet prism cascade flare tide equinox meteor deluge lumen"],
   ["星印追击","描星施加 3 星印。明耀每段消 1 层，多打 3 点，三段一共多打 9 点。","trace paired pin ring chisel link orbit swirl promise atlas adder cascade deluge sting"],
   ["中毒引爆","毒伞边防边叠毒。已有 6 毒时，浸染先翻倍再加 4，得到 16 毒，双牙能立刻结算一次。","toxin cap comet spore bite ivy steep venomArrow pest web needles fog adder sting"],
-  ["弃牌循环","星图抽 3 弃 1，弃校准回 1 能量，星矢变成 0 费。洗墨弃 2 张能让弦月打 24 点。回合末自动弃牌不触发。","flick quill chart silk riffle dawn craneWing aim mist toxin ring skimmer post needle moon bow squall orrery"],
+  ["弃牌循环","星图抽 3 弃 1，弃校准回 1 能量，星矢变成 0 费。洗墨弃 2 张能让弦月打 18 点。回合末自动弃牌不触发。","flick quill chart silk riffle dawn craneWing aim mist toxin ring skimmer post needle moon bow squall orrery"],
   ["额外抽牌","打出冰晶或星图，之后本回合的月坠从 7 格挡变成 12 格挡，月约从两段变为三段。","ice pin chart flick pendant quill silk promise almanac signal pearl hour dark clock diadem flare craneWing"],
   ["攻守交替","技能后用星尾可以从 8 伤变成 14 伤。攻击后接两仪，格挡 8 并抽 2 张牌。","trail mist ice dusk veil needle balance axis glide moon wind night orbit dark scissor corona"]
  ]
@@ -525,6 +541,10 @@ function shopView(){
 function view(){
  const deck=g.deck;
  switch(g.phase){
+ case "battle":{
+   const b=g.b;if(b.choice?.kind!=="recover")return "";
+   return panel("突袭 · 选择弃牌","将一张牌放到抽牌堆顶，下次优先抽到。",'<div class="cards list">'+b.discard.slice(0,b.choice.limit).map((id,i)=>card(id,i,"recover")).join("")+'</div>')
+ }
  case "cover":return cover();
  case "map":return chart(false);
  case "draft":return panel("选择一张职业牌","加入当前牌组",'<div class="cards">'+g.choices.map((k,i)=>card(autoUpgrade(g,k),i,"draft")).join("")+'</div>');
@@ -588,7 +608,7 @@ function overlay(){
    html=panel(read?"本局进阶 "+l:"选择进阶","难度逐级叠加。对勾表示已通关。",'<div class="levels">'+levels.map((s,i)=>read&&i>l?"":button("level",'<b>'+i+'</b>'+s+(medals().includes(i)?icon("check"):""),i,read,i===l?"selected":i<l?"included":"")).join("")+'</div>'+button("close","返回"))
  }
  if(modal==="states")html=panel("战斗状态",currentHero().trait, [g.b,...g.b.foes].map((s,i)=>'<h3>'+(i?s.name:currentHero().name)+'</h3>'+(Object.keys(statuses).filter(k=>s[k]).map(k=>'<p class="'+(bad.includes(k)?"negative":"")+'">'+statuses[k][0]+" "+s[k]+" · "+statuses[k][1]+'</p>').join("")||"无状态")).join(""));
- if(modal==="menu")html=panel("冒险手册",canSave?"已自动保存在当前浏览器":"本地存档不可用，请勿关闭页面",`<div class="rules"><p>沿虚线选择下一层。在每幕第 16 层击败首领，前两幕可挑选首领遗物。第一、二幕的首领决定区域与敌人。第三幕胜利即可通关，进阶 20 需要连战两位不同首领。</p><p>点卡牌出牌，多名敌人时再点目标。点牌面向上箭头、右击卡牌或悬停后按 U 查看升级对比。图鉴和牌组里直接点牌即可。敌人头顶是行动预告，血条下方是当前状态，点击可查看说明。</p><p>默认每回合 3 点能量、抽 5 张牌，未用能量清零。格挡在己方下回合开始时消失。手牌上限 10 张。抽牌堆耗尽后重新洗入弃牌堆。</p><p>回合结束时手牌进入弃牌堆，不触发弃牌效果。杂音和墨迹会消耗。活力跨回合保留。只有牌面要求主动弃牌时才触发弃牌联动。手牌高亮时，相关加成已计入数值。守灯人的盾刺为 0 费，打出后消耗。点击瓶子喝药或丢弃。点击遗物可读详情。商店删牌初始 75 金币，每次增加 25 金币。</p><p>数字键出牌　E 结束回合　M 地图　D 牌组　Esc 返回</p></div>${button("library","职业图鉴")}${button("guide","怪物图鉴")}${button("archive","奇遇与物品图鉴")}${button("archive","事件图鉴",3)}${button("odds","掉落规则")}${button("history","历史记录")}${button("sound",prefs.sound?"音效开":"音效关")}${button("speed",prefs.fast?"动画加速":"动画常速")}${button("reset","返回标题")}${primary("close","继续")}`);
+ if(modal==="menu")html=panel("冒险手册",canSave?"已自动保存在当前浏览器":"本地存档不可用，请勿关闭页面",`<div class="rules"><p>沿虚线选择下一层。在每幕第 16 层击败首领，前两幕可挑选首领遗物。第一、二幕的首领决定区域与敌人。第三幕胜利即可通关，进阶 20 需要连战两位不同首领。</p><p>点卡牌出牌，多名敌人时再点目标。点牌面向上箭头、右击卡牌或悬停后按 U 查看升级对比。图鉴和牌组里直接点牌即可。敌人头顶是行动预告，血条下方是当前状态，点击可查看说明。</p><p>默认每回合 3 点能量、抽 5 张牌，未用能量清零。格挡在己方下回合开始时消失。手牌上限 10 张。抽牌堆耗尽后重新洗入弃牌堆。</p><p>回合结束时手牌进入弃牌堆，不触发弃牌效果。杂音和墨迹会消耗。活力跨回合保留。只有牌面要求主动弃牌时才触发弃牌联动。手牌高亮时，相关加成已计入数值。守灯人的盾刺为 0 费，打出后消耗。点击瓶子喝药或丢弃。点击遗物可读详情。删牌从 50 金币起，每次增加 25。进阶 16 起改为 75 金币，每次增加 30。旧票根仍可打折。</p><p>数字键出牌　E 结束回合　M 地图　D 牌组　Esc 返回</p></div>${button("library","职业图鉴")}${button("guide","怪物图鉴")}${button("archive","奇遇与物品图鉴")}${button("archive","事件图鉴",3)}${button("odds","掉落规则")}${button("history","历史记录")}${button("sound",prefs.sound?"音效开":"音效关")}${button("speed",prefs.fast?"动画加速":"动画常速")}${button("reset","返回标题")}${primary("close","继续")}`);
  if(modal==="reset")html=panel("放弃本次登塔？","本局将记为放弃，已通关的进阶仍然保留。",button("home","确定返回标题")+button("close","取消"));
  if(modal.startsWith("potion")){
   let i=+modal.slice(-1),p=potions[g.pot[i]];
@@ -715,7 +735,7 @@ function flyOut(i,kind,lag=0,queuedId){
  ghost.animate(frames,{duration:(burn?465:310)*speed(),delay:lag,fill:"both",easing:"ease-in"}).finished.then(()=>ghost.remove())
 }
 function discardHand(ids){
- ids.forEach((id,i)=>flyOut(i,["scar","daze"].includes(id)?"ash":"discard",(ids.length-i-1)*22*speed()))
+ ids.forEach((id,i)=>!retained(g.b,id)&&flyOut(i,["scar","daze"].includes(id)?"ash":"discard",(ids.length-i-1)*22*speed()))
 }
 let previewStamp="";
 function forecastAim(index=-1,focus=-1){
@@ -725,7 +745,7 @@ function forecastAim(index=-1,focus=-1){
  document.querySelectorAll(".estimate,.lostHp").forEach(el=>el.remove());
  document.querySelectorAll(".focusedFoe").forEach(el=>el.classList.remove("focusedFoe"));
  const b=g.b,c=Cards[b?.hand[index]];
- if(!c?.hit||b.choice||locked||modal||g.phase!=="battle")return;
+ if(c?.hit==null||b.choice||locked||modal||g.phase!=="battle")return;
  const label=$('.hand .card[data-i="'+index+'"] .text>span');
  if(label&&selected===index)label.innerHTML=desc(c,b,focus);
  b.foes.forEach((f,j)=>{
@@ -843,14 +863,14 @@ async function perform(fn,slash,j,c,slot){
    if(!fn((...hit)=>hits.push(hit)))return;
    if(slot!==undefined)flyOut(slot,c?.exhaust?"ash":c?.power?"charge":"discard");
    save();
-   if(b.foes.some(f=>f.overheat===b.used&&b.used>used))toast("过热 · 弃牌堆加入 1 张烫伤");
+   if(b.foes.some(f=>f.overheat===b.used&&b.used>used))toast("过热 · 弃牌堆加入 1 张灼伤");
    if(charges.some((n,i)=>n&&!b.foes[i].windup&&b.foes[i].hp>0))toast("打断蓄力 · 敌人失去额外伤害");
    function impact(){
      hits.forEach(([k,lost,hp,shield,raw,absorbed],n)=>setTimeout(()=>{
        impactFx(k,lost,absorbed);
        const bar=$("#unit"+k+" .info");if(bar&&locked&&g.b===b)bar.innerHTML=unitHUD(b,{...b.foes[k],hp,block:shield},k)
      },n*68*speed()));
-     if(c){if(c.power||(!slash&&!targeted(c)&&!c.all))castFx(c.id);else b.foes.forEach((f,i)=>{if(prev[i+1]&&(c.all||i===j))castFx(c.id,i)})}
+     if(c){if(c.power||(!slash&&!targeted(c,b)&&!c.all))castFx(c.id);else b.foes.forEach((f,i)=>{if(prev[i+1]&&(hitsAll(c,b)||i===j))castFx(c.id,i)})}
      prev.forEach((v,i)=>{
        let diff=v-(i?b.foes[i-1].hp:g.hp);
        if(diff&&!hits.length&&i)impactFx(i-1,diff);
@@ -904,7 +924,7 @@ async function enemies(){
        if(kind==="effect"){
          sfx("defend");unit.classList.add("swing");
          pop(i,value,"#883b21")
-       }else pop(i,(kind==="scorch"?"烫伤 −":"毒 −")+value,"#673394");
+       }else pop(i,(kind==="scorch"?"灼伤 −":"毒 −")+value,"#673394");
        update();await delay(410*speed());unit.classList.remove("swing")
      }
      unit.querySelector(".intent")?.classList.add("acted")
@@ -914,6 +934,7 @@ async function enemies(){
 }
 function use(i,j){
  const b=g.b,c=Cards[b.hand[i]];if(!c)return;
+ if(b.choice?.kind==="recover")return;
  if(b.choice){
    const batch=[...(b.choice.pending||[]),c.id],kind=b.choice.kind;
    const reward=batch.map(k=>choiceBonus(Cards[k],kind)?Cards[k].name+" "+choiceBonus(Cards[k],kind):"").filter(Boolean).join("　");
@@ -934,11 +955,11 @@ function use(i,j){
  if(cardCost(c,b,i)>b.energy)return toast("能量不足");
  pickPot=-1;
  let live=b.foes.filter(f=>f.hp>0);
- if(targeted(c)&&live.length>1&&j===undefined){
+ if(targeted(c,b)&&live.length>1&&j===undefined){
    selected=i===selected?-1:i;sfx("select");render();return
  }
  j??=b.foes.indexOf(live[0]);
- return perform(onHit=>play(g,i,j,onHit),c.hit,j,c,i)
+ return perform(onHit=>play(g,i,j,onHit),c.hit!=null,j,c,i)
 }
 function usePot(i,j){
  const live=g.b.foes.filter(f=>f.hp>0);
@@ -995,6 +1016,7 @@ function act(a,i){
  case "collect":claimReward(g,"potion");break;
  case "play":return use(i);
  case "target":if(pickPot>=0)return usePot(pickPot,i);if(selected<0)return toast("先选择一张手牌");return use(selected,i);
+ case "recover":if(g.b.choice?.kind==="recover")chooseHand(g,i);break;
  case "end":if(g.b.choice)return toast("请先点选手牌");return enemies();
  case "enter":enter(g,i);break;
  case "duel":g.second=true;battleStart(g);break;

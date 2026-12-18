@@ -30,7 +30,7 @@ for(const id in potions){
 {
  const g=start(),b=g.b;
  assert.equal(takeHandMoves(b.hand).filter(m=>m.deal).length,5);
- play(g,1);play(g,2);assert.equal(b.block,10);assert(!b.hand.includes("spike"));
+ play(g,1);play(g,2);assert.equal(b.block,10);assert.equal(b.hand.filter(k=>k==="spike").length,1);
  b.hand[0]="coal";play(g,0);assert.equal(b.hand.at(-1),"spike");
  assert(takeHandMoves(b.hand).at(-1).forge);
  play(g,2,0);assert.equal(b.foes[0].hp,32);assert.equal(b.spent,1);
@@ -100,12 +100,12 @@ for(const a of [0,20]){
  const g=start();g.bossPlan=[0,0,0,3];g.room='fight';g.fights=4;g.bag=[10];battleStart(g);endTurn(g);assert.equal(g.b.foes[1].block,7);
  g.fights=4;g.bag=[9];battleStart(g);endTurn(g);
  const b=g.b,f=b.foes[0];assert.equal(f.windup,12);assert.equal(intent(b,f).damage,19);
- b.hand=['cut+','cut+'];play(g,0,0);assert.equal(f.windup,9);play(g,0,0);assert.equal(f.windup,0);assert.equal(intent(b,f).damage,9)
+ b.hand=['cut+','cut+','cut'];play(g,0,0);assert.equal(f.windup,12);play(g,0,0);assert.equal(f.windup,4);play(g,0,0);assert.equal(f.windup,0);assert.equal(intent(b,f).damage,9)
 }
 for(const a of [0,19]){
  const g=newRun(a);g.act=3;g.bossPlan=[0,0,0,3];g.room="boss";battleStart(g);
  const b=g.b,n=a===19?4:5;assert.equal(b.foes[0].overheat,n);
- b.hand=Array(n+1).fill("swift");while(b.hand.length)play(g,0,0);
+ b.hand=Array(n+1).fill("glide");while(b.hand.length)assert(play(g,0,0));
  assert.equal(b.discard.filter(k=>k==="burn").length,1)
 }
 assert.equal(newRun(20).max,75);assert.equal(newRun(20,'stargazer').max,76);

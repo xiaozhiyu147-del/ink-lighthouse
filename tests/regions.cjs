@@ -65,10 +65,10 @@ function boss(act,slot,a=0){
  cast('cut');assert.equal(f.windup,5);
  cast('cut');assert.equal(intent(b,f).damage,16)
 }
-for(const block of [0,11,12]){
+for(const block of [0,20,21]){
  const {g,b}=boss(2,1);b.block=block;
  endTurn(g);
- assert.equal([...b.hand,...b.draw,...b.discard].filter(id=>id==='burn').length,Number(block<12))
+ assert.equal([...b.hand,...b.draw,...b.discard].filter(id=>id==='burn').length,Number(block<21))
 }
 {
  const {f,cast}=boss(2,2);

@@ -5,16 +5,16 @@ function define(id,name,art,cost,base,upgrade){
   for (const plus of ["","+"]) {
     const c = {...base,...(plus?upgrade:{}),name:name+plus,art,id:id+plus};
     c.cost ??= cost;
-    c.type = c.power?"能力":c.hit?"攻击":"技能";
+    c.type = c.power?"能力":c.hit!=null?"攻击":"技能";
     Cards[c.id]=c;
   }
 }
 define("cut","打击",0,1,{hit:6},{hit:9});
 define("guard","防御",1,1,{block:5},{block:8});
-define("crash","碎甲",2,2,{hit:9,vul:2},{hit:13,vul:3});
+define("crash","碎甲",2,1,{hit:6,vul:1},{hit:8,vul:2});
 define("stars","星辰",16,1,{vigor:5,block:3},{vigor:8,block:5});
 define("shine","明耀",17,1,{hit:2,times:3},{times:4});
-define("spike","盾刺",20,0,{hit:4,exhaust:true},{hit:7});
+define("spike","盾刺",20,0,{hit:3,exhaust:true},{hit:5});
 const heroes={
  keeper:{name:"守灯人",art:0,relic:"lamp",trait:"用碎甲打出易伤，再接打击。可收集添炭、钉射生成盾刺，配合消耗牌。",deck:["cut","guard","crash","guard","cut","cut","cut","cut","guard","guard"]},
  stargazer:{name:"观星师",art:9,relic:"orbit",trait:"每回合结束弃掉手牌。活力可跨回合累积，强化下一张攻击牌的所有伤害段。",deck:["cut","guard","stars","shine","guard","cut","guard","cut","guard","cut"]}
@@ -29,43 +29,43 @@ function setCards(who,rank,rows){
  }
 }
 setCards("keeper",0,[
- ["lash","破空斩",18,1,{hit:8,draw:1},{hit:11}],
- ["twin","双刃",4,1,{hit:5,times:2},{hit:7}],
- ["bash","盾击",1,1,{hit:4,shield:true},{hit:8}],
- ["iron","铁壁",20,1,{block:8},{block:11}],
- ["parry","架招",25,1,{block:5,draw:1},{block:8}],
- ["spark","弹片",31,0,{hit:6,exhaust:true,onBurnDraw:1},{hit:9}],
- ["sweep","扫荡",26,1,{hit:8,all:true},{hit:11}],
- ["coal","添炭",21,1,{block:5,spikes:1,onBurnEnergy:1},{block:8}],
+ ["lash","破空斩",18,1,{hit:8,draw:1},{hit:9,draw:2}],
+ ["twin","双刃",4,1,{hit:3,times:3},{times:4}],
+ ["bash","盾击",1,1,{hit:0,shield:true},{cost:0}],
+ ["iron","铁壁",20,1,{block:7,spikes:1},{spikes:2}],
+ ["parry","架招",25,1,{block:7,draw:1},{block:10}],
+ ["spark","弹片",31,0,{pay:2,all:true,weak:1,vul:1,exhaust:true},{weak:2,vul:2}],
+ ["sweep","扫荡",26,1,{hit:8,all:true,spikes:1},{hit:11}],
+ ["coal","添炭",21,1,{spikes:3,spikeHeat:1},{spikes:4}],
  ["vise","钳制",23,1,{hit:7,weak:1},{hit:9,weak:2}],
- ["rush","突袭",0,1,{hit:7,vul:1},{hit:10,vul:2}],
- ["temper","淬火",22,1,{burn:1,block:7,draw:1},{block:10}],
- ["swing","挥锤",19,2,{hit:15,block:5},{hit:19,block:7}]
+ ["rush","突袭",0,1,{hit:9,recover:true},{hit:12}],
+ ["temper","淬火",22,1,{block:7,randomBurn:true},{block:8,randomBurn:false,burn:1}],
+ ["swing","挥锤",19,2,{hit:10,block:10},{hit:13,block:13}]
 ]);
 setCards("keeper",1,[
- ["wall","筑垒",25,2,{block:17,store:1},{block:22}],
- ["rage","战意",10,1,{power:true,str:2},{str:3}],
+ ["wall","筑垒",25,2,{block:12},{block:16}],
+ ["rage","战意",10,1,{purgeGuard:5},{purgeGuard:7}],
  ["thorn","倒刺",13,1,{power:true,thorn:3},{thorn:5}],
  ["bell","空炉鸣响",28,1,{power:true,forge:3},{forge:4}],
  ["kindle","引火",29,0,{burn:1,draw:2,exhaust:true},{draw:3}],
- ["melt","熔解",32,1,{burn:1,hit:10,fireBonus:3},{hit:14}],
+ ["melt","熔解",32,1,{hit:6,fireBonus:2},{fireBonus:3}],
  ["quake","震地",2,2,{hit:12,all:true,weak:1},{hit:16,weak:2}],
- ["anvil","锤阵",19,1,{block:4,spikes:2,exhaust:true},{block:7}],
+ ["anvil","锤阵",19,1,{block:7,spikes:2,exhaust:true},{block:10}],
  ["salve","苦药",11,1,{heal:5,exhaust:true},{heal:7}],
- ["siege","破阵",27,1,{hit:6,spikeBonus:2,all:true},{hit:9}],
- ["poker","分炉",21,1,{hit:6,block:6,burnDraw:2},{hit:8,block:8}]
+ ["siege","破阵",27,1,{hit:6,spikeBonus:2},{spikeBonus:3}],
+ ["poker","分炉",21,1,{power:true,splitFire:8},{splitFire:11}]
 ]);
 setCards("keeper",2,[
  ["phoenix","浴火",30,1,{power:true,scavenge:1},{cost:0}],
- ["blast","炉心爆裂",33,2,{hit:15,fireBonus:5,all:true,exhaust:true},{hit:20}],
- ["keep","不熄灯台",32,2,{power:true,carry:8},{carry:13}],
- ["banner","百战旗",29,2,{power:true,temper:1},{cost:1}],
- ["storm","千锤",19,2,{hit:4,times:5},{hit:5,times:5}],
+ ["blast","炉心爆裂",33,2,{hit:25,all:true,inkBlots:2},{hit:30}],
+ ["keep","不熄灯台",32,1,{power:true,carry:6},{carry:10}],
+ ["banner","百战旗",29,1,{power:true,temper:1},{temper:2}],
+ ["storm","千锤",19,3,{hit:3,all:true,times:5},{times:6}],
  ["bastion","壁垒推进",20,2,{block:13,spikes:2},{block:16,spikes:3}],
- ["breath","回炉",24,0,{burn:2,energy:2,draw:2,exhaust:true},{draw:3}]
+ ["breath","回炉",24,0,{pay:6,draw:2,energy:2,exhaust:true},{draw:4}]
 ]);
 setCards("stargazer",0,[
- ["aim","校准",34,0,{vigor:2,onTossEnergy:1},{vigor:3,onTossEnergy:2}],
+ ["aim","校准",34,0,{vigor:2,onTossEnergy:1},{vigor:4}],
  ["pin","星针",35,1,{hit:3,times:2,draw:1},{hit:4}],
  ["dusk","暮色",39,1,{block:7,vigor:2},{block:10}],
  ["swirl","月弧",37,1,{hit:4,times:2,all:true},{hit:5}],
@@ -73,92 +73,92 @@ setCards("stargazer",0,[
  ["ice","冰晶",46,1,{block:6,draw:2},{block:9}],
  ["glide","掠影",47,0,{hit:4,after:2},{hit:6}],
  ["chart","星图",38,1,{draw:3,vigor:2,toss:1},{draw:4}],
- ["veil","观测",44,1,{vul:2,vigor:2},{vul:3,vigor:3}],
- ["needle","星矢",6,1,{hit:9,after:2,freeIf:"tossed"},{hit:12}],
- ["fall","坠星",41,2,{hit:5,times:3},{hit:6}],
+ ["veil","观测",44,1,{vul:2,vigor:2,mark:1},{vul:3,mark:2}],
+ ["needle","星矢",6,1,{hit:8,after:2,freeIf:"tossed"},{hit:11}],
+ ["fall","坠星",41,2,{hit:5,times:3,markedHit:2},{hit:6,markedHit:3}],
  ["toxin","蛇吻",9,1,{poison:6,onTossPoison:3},{poison:9,onTossPoison:5}]
 ]);
 setCards("stargazer",1,[
  ["echo","回声镜",36,1,{power:true,echo:2},{echo:3}],
- ["moon","新月",39,1,{block:10,ward:1,freeIf:"tossed"},{block:13,ward:2}],
- ["wind","顺风",3,1,{power:true,dex:2},{dex:3}],
+ ["moon","新月",39,1,{block:8,freeIf:"tossed"},{block:11}],
+ ["wind","顺风",3,1,{power:true,dex:1},{dex:2}],
  ["orbit","返照",37,1,{hit:2,times:3,after:3},{after:5}],
- ["deep","深空",48,2,{block:16,vigor:5},{block:20,vigor:7}],
+ ["deep","深空",48,2,{block:15,vigor:4,flowBlock:3},{block:19,vigor:5}],
  ["comet","彗尾",41,1,{hit:3,times:2,poison:4},{poison:6}],
- ["spore","孢子",13,1,{poison:4,all:true},{poison:6}],
+ ["spore","孢子",13,1,{poison:4,all:true,onTossPoison:2},{poison:6,onTossPoison:3}],
  ["night","长夜",45,1,{power:true,watch:5},{watch:7}],
  ["hour","沙漏",42,0,{draw:2,exhaust:true},{draw:3}],
- ["dark","暗蚀",40,1,{vul:1,weak:1,all:true,draw:1},{weak:2,vul:2}],
- ["misty","辉光",141,1,{vigor:6,exhaust:true},{vigor:9}]
+ ["dark","暗蚀",40,1,{weak:1,vul:1,all:true,exhaust:true},{draw:1}],
+ ["misty","辉光",141,0,{vigor:3,exhaust:true,onTossMark:2},{vigor:5,onTossMark:3}]
 ]);
 setCards("stargazer",2,[
- ["cascade","星瀑",35,2,{hit:2,times:5},{times:6}],
+ ["cascade","星瀑",35,2,{hit:3,times:4},{times:5}],
  ["prism","棱镜",140,1,{power:true,focus:1},{focus:2}],
- ["fog","深海毒云",48,2,{power:true,mist:3},{mist:4}],
+ ["fog","深海毒云",48,2,{power:true,mist:2,all:true,poison:3},{mist:3}],
  ["equinox","昼夜交替",142,2,{hit:5,times:3,all:true,exhaust:true},{hit:7}],
  ["clock","逆时针",42,1,{power:true,reserve:1},{cost:0}],
- ["flare","超新星",43,0,{vigor:4,draw:2,exhaust:true},{vigor:6}],
+ ["flare","超新星",43,0,{vigor:3,draw:1,exhaust:true},{vigor:4,draw:2}],
  ["tide","潮汐屏障",49,1,{block:8,starShield:true},{block:12}]
 ]);
 setCards("neutral",1,[
- ["dash","影步",3,0,{block:3,draw:1},{block:5}],
- ["seer","先知之眼",5,1,{draw:3},{cost:0}],
- ["swift","飞刀",4,0,{hit:5},{hit:8}],
- ["clean","清泉",11,0,{ward:1,draw:1,exhaust:true},{ward:2}]
+ ["dash","影步",3,0,{block:3,draw:1},{block:4}],
+ ["seer","先知之眼",5,1,{draw:3},{draw:4}],
+ ["swift","飞刀",4,0,{hit:4,draw:1},{hit:6}],
+ ["clean","清泉",11,1,{ward:1,draw:1,exhaust:true},{cost:0}]
 ]);
 setCards("neutral",2,[
- ["light","晨曦",8,1,{power:true,armor:3},{armor:5}],
- ["nova","日冕",8,2,{hit:23,exhaust:true},{hit:31}],
- ["brew","能量药剂",11,0,{energy:2,exhaust:true},{draw:2}]
+ ["light","晨曦",8,1,{power:true,armor:3},{armor:4}],
+ ["nova","日冕",8,2,{hit:25,exhaust:true},{hit:32}],
+ ["brew","能量药剂",11,0,{energy:2,exhaust:true},{draw:1}]
 ]);
 // The common cards are usable immediately with the two starting decks.
 setCards("keeper",0,[
  ["redEdge","血刃",50,1,{pay:2,hit:15},{hit:20}],
  ["oath","歃血",51,0,{pay:2,draw:2,exhaust:true},{draw:3}],
- ["brace","缠腕",52,0,{block:4,retaliate:3,exhaust:true},{block:6,retaliate:5}],
+ ["brace","缠腕",52,0,{block:8,retaliate:2},{block:9,retaliate:4}],
  ["hook","钩锁",53,1,{hit:8,vulBonus:6},{hit:11,vulBonus:8}],
- ["follow","追斩",54,1,{hit:7,comboHit:6,freeIf:"spikesPlayed"},{hit:10,comboHit:8}],
- ["rivets","钉射",55,1,{hit:6,spikes:1},{hit:9}],
- ["gate","闭门",56,1,{block:7,stackBlock:4},{block:9,stackBlock:5}],
- ["barbs","刺篱",57,1,{block:7,retaliate:4,onBurnThorn:2},{block:9,retaliate:6,onBurnThorn:3}]
+ ["follow","追斩",54,1,{hit:8,comboHit:6},{hit:11,comboHit:8}],
+ ["rivets","钉射",55,1,{hit:4,spikes:2},{hit:7}],
+ ["gate","闭门",56,1,{block:6,vul:1},{block:7,vul:2}],
+ ["barbs","刺篱",57,0,{spikes:4,exhaust:true,scorch:true},{scorch:false}]
 ]);
 setCards("keeper",1,[
- ["hotBlood","沸血",58,1,{power:true,bloodRage:1,str:1},{str:2}],
+ ["hotBlood","沸血",58,1,{power:true,bloodRage:1},{bloodRage:2}],
  ["openGuard","裂甲",59,1,{hit:9,vul:2,exhaust:true},{hit:13,vul:3}],
- ["goad","血钉",60,0,{pay:2,spikes:2},{spikes:3}],
- ["rouse","壮胆",61,0,{pay:3,energy:1,exhaust:true},{energy:2}],
- ["grudge","记仇",62,1,{hit:8,woundHit:3,lossDraw:1},{hit:11,woundHit:4}],
+ ["goad","血钉",60,0,{spikeHeal:1,exhaust:true},{spikeHeal:2}],
+ ["rouse","壮胆",61,0,{pay:3,energy:2},{energy:3}],
+ ["grudge","记仇",62,1,{hit:8,woundHit:3},{hit:11,woundHit:4}],
  ["brawl","搏命",63,1,{pay:2,hit:4,times:3},{hit:5,times:3}],
- ["ironHeart","铁心",64,1,{block:9,woundBlock:2,freeIf:"lost"},{block:13}],
- ["bulwark","列阵",66,1,{block:7,store:1},{block:10}],
+ ["ironHeart","铁心",64,1,{power:true,ironPulse:3},{ironPulse:4}],
+ ["bulwark","列阵",66,1,{block:8,draw:2,exhaust:true},{block:11}],
  ["ram","攻城炮",67,2,{hit:12,shield:true,all:true},{hit:17}],
- ["crossGuard","交锋",68,1,{block:6,weak:1,retaliate:3},{block:9,retaliate:4}],
- ["battering","冲角",69,1,{hit:8,thornBonus:2,retaliate:2},{hit:12,retaliate:3}],
+ ["crossGuard","交锋",68,0,{xCost:true,clash:true},{xPlus:1}],
+ ["battering","冲角",69,1,{hit:3,all:true,perSpike:true},{hit:4}],
  ["quiver","钉匣",70,1,{power:true,quiver:1,spikes:1},{spikes:2}],
- ["toothed","锯齿轮",71,1,{power:true,serrate:3},{serrate:5}],
- ["backlash","震返",72,1,{power:true,spite:2,thorn:2},{thorn:3,spite:3}],
- ["skewer","穿刺",73,1,{hit:7,spikeBonus:3,draw:1},{hit:10,spikeBonus:4}],
- ["vent","鼓风",74,1,{burn:1,draw:3},{draw:4}],
- ["char","焚契",75,1,{hit:12,burn:1},{hit:16}],
- ["bank","封炉",76,1,{block:7,spentBlock:2,freeIf:"spentTurn"},{block:10}],
+ ["toothed","锯齿轮",71,1,{power:true,serrate:4},{serrate:6}],
+ ["backlash","震返",72,0,{xCost:true,hit:6,all:true},{hit:9}],
+ ["skewer","穿刺",73,1,{attackWard:2},{attackWard:4}],
+ ["vent","鼓风",74,1,{burn:1,afterBurnDraw:2},{afterBurnDraw:3}],
+ ["char","焚契",75,1,{hit:2,times:3,burn:1},{hit:3}],
+ ["bank","封炉",76,1,{block:5,spikeWard:2},{block:6,spikeWard:3}],
  ["grip","拔钉",77,0,{spikes:1,draw:1,exhaust:true},{spikes:2}],
  ["chopper","开山斧",78,2,{hit:16,scaling:4},{hit:20,scaling:5}],
  ["morning","碎星锤",79,2,{hit:10,times:2,weak:1},{hit:12,weak:2}],
  ["twinEdge","错锋",80,1,{hit:4,times:2,comboDraw:2},{hit:6}],
- ["roar","狮吼",81,1,{all:true,weak:2,vul:1,exhaust:true},{vul:2}],
+ ["roar","狮吼",81,0,{pay:1,roar:1},{retain:true}],
  ["shrapnel","爆钉",83,1,{hit:5,all:true,spikes:1,vul:1},{hit:8}],
- ["breach","破盔",84,0,{hit:4,vul:1,exhaust:true},{hit:6,vul:2}]
+ ["breach","破盔",84,0,{power:true,breakWard:6},{breakWard:8}]
 ]);
 setCards("keeper",2,[
  ["scarlet","赤王冠",65,1,{pay:4,str:3,exhaust:true},{str:4}],
- ["fault","断岳",82,2,{hit:24,vulBonus:16,exhaust:true},{hit:32,vulBonus:20}],
- ["charge","冲锋号",85,1,{power:true,march:1,draw:1},{cost:0}],
+ ["fault","断岳",82,2,{hit:6,drain:true,exhaust:true},{hit:8}],
+ ["charge","冲锋号",85,1,{power:true,march:1},{cost:0}],
  ["turbine","千刃轮",86,2,{hit:3,times:4,spikes:2},{times:5,spikes:3}],
- ["rekindle","涅槃",87,1,{heal:7,burn:1,energy:1,exhaust:true},{heal:10,draw:1}],
- ["rampart","铁城",88,2,{block:18,store:1,retaliate:6},{block:23,retaliate:9}],
- ["lifeline","护心焰",89,1,{power:true,bloodShield:5,block:7},{block:10,bloodShield:7}],
- ["drum","战鼓",90,2,{power:true,drum:1,str:1},{cost:1}],
- ["foundry","铸剑",91,1,{power:true,embers:4,spikes:1},{embers:6,spikes:2}]
+ ["rekindle","涅槃",87,2,{block:10,strGuard:3},{strGuard:5}],
+ ["rampart","铁城",88,2,{all:true,weak:3,vul:3,exhaust:true},{weak:5,vul:5}],
+ ["lifeline","护心焰",89,2,{block:20,store:1},{block:25}],
+ ["drum","战鼓",90,2,{power:true,drum:1},{cost:1}],
+ ["foundry","铸剑",91,2,{power:true,spikes:3,embers:1},{spikes:4,embers:2}]
 ]);
 setCards("stargazer",0,[
  ["flick","翻页",98,0,{draw:2,toss:1,exhaust:true},{draw:3}],
@@ -166,65 +166,65 @@ setCards("stargazer",0,[
  ["cap","毒伞",100,1,{block:7,poison:4},{block:10,poison:5}],
  ["pendant","月坠",101,1,{block:7,flowBlock:5},{block:9,flowBlock:6}],
  ["trail","星尾",102,1,{hit:8,skillHit:6},{hit:10,skillHit:8}],
- ["paired","双影",103,1,{hit:4,times:2,mark:2},{hit:5,mark:3}],
+ ["paired","双影",103,1,{hit:4,times:2,mark:2,perMarkDraw:1},{hit:5,mark:3}],
  ["trace","描星",104,0,{mark:3,draw:1,exhaust:true},{mark:5}]
 ]);
 setCards("stargazer",1,[
- ["silk","流云",105,1,{block:9,draw:2,toss:1},{block:12}],
+ ["silk","流云",105,1,{block:7,draw:2,toss:1},{block:10}],
  ["promise","月约",106,1,{hit:4,times:2,flowHits:1},{hit:5}],
  ["almanac","星历",107,1,{draw:2,flowEnergy:1,exhaust:true},{draw:3}],
- ["signal","夜灯",108,1,{power:true,memory:3,block:6},{block:9,memory:4}],
- ["pearl","月贝",109,0,{vigor:3,flowVigor:3,exhaust:true},{vigor:4,flowVigor:4}],
+ ["signal","夜灯",108,1,{power:true,memory:2,block:5},{block:8,memory:3}],
+ ["pearl","月贝",109,0,{vigor:2,flowVigor:2,exhaust:true},{vigor:3,flowVigor:3}],
  ["bite","双牙",110,1,{hit:7,poison:4,tickPoison:1},{hit:10,poison:6}],
  ["ivy","毒藤",111,1,{poison:6,weak:1},{poison:8,weak:2}],
- ["steep","浸染",112,1,{poison:4,brewPoison:1,exhaust:true},{poison:7}],
+ ["steep","浸染",112,1,{poison:3,brewPoison:1,exhaust:true},{poison:5}],
  ["venomArrow","蚀骨箭",113,1,{hit:8,venomHit:1},{hit:12}],
  ["pest","疫雾",114,1,{power:true,venom:1,poison:3,all:true},{venom:2}],
  ["web","缚网",115,1,{block:7,venomBlock:1,poison:2},{block:11}],
  ["needles","雨刺",116,1,{hit:5,all:true,poison:4},{hit:7,poison:5}],
- ["bow","弦月",117,1,{hit:8,tossHit:8},{hit:11,tossHit:10}],
+ ["bow","弦月",117,1,{hit:8,tossHit:5},{hit:10,tossHit:6}],
  ["skimmer","点水",118,0,{hit:5,onTossDraw:2},{hit:8,onTossDraw:3}],
  ["riffle","洗墨",119,1,{draw:4,toss:2},{draw:5}],
- ["post","寄星",120,0,{block:4,onTossVigor:5},{block:6,onTossVigor:7}],
- ["squall","骤雨",121,1,{power:true,drizzle:5,draw:1},{drizzle:8}],
+ ["post","寄星",120,0,{block:4,onTossVigor:4},{block:6,onTossVigor:6}],
+ ["squall","骤雨",121,1,{power:true,drizzle:4,draw:1},{drizzle:6}],
  ["ring","星环",122,1,{mark:4,block:9,onTossMark:3},{block:12,mark:5,onTossMark:5}],
- ["chisel","刻星",123,0,{hit:4,mark:3,exhaust:true},{hit:7,mark:4}],
+ ["chisel","刻星",123,0,{hit:4,mark:2,exhaust:true},{hit:6,mark:3}],
  ["link","连星",124,1,{hit:2,times:3,perMarkDraw:1},{times:4}],
  ["balance","两仪",126,1,{block:8,attackDraw:2},{block:11}],
  ["axis","天轴",127,1,{power:true,phaseGuard:5,vigor:2},{phaseGuard:7,vigor:3}]
 ]);
 setCards("stargazer",2,[
- ["atlas","万星录",125,1,{power:true,stencil:2,mark:3,all:true},{stencil:3,mark:5}],
- ["scissor","裁月",128,1,{hit:4,times:2,skillHits:2},{hit:5}],
- ["dawn","破晓",129,0,{energy:1,draw:2,toss:1,exhaust:true},{draw:3}],
- ["meteor","长彗",130,2,{hit:12,times:2,after:5},{hit:15,after:7}],
+ ["atlas","万星录",125,1,{power:true,stencil:1,mark:2,all:true},{stencil:2}],
+ ["scissor","裁月",128,1,{hit:3,times:2,skillHits:2},{hit:4}],
+ ["dawn","破晓",129,0,{energy:1,draw:1,toss:1,exhaust:true},{draw:2}],
+ ["meteor","长彗",130,2,{hit:11,times:2,after:4},{hit:14,after:6}],
  ["corona","日冕环",131,1,{power:true,phaseVigor:2,draw:1},{phaseVigor:3}],
- ["lumen","瓶中灯",132,1,{vigor:5,block:8,draw:1,exhaust:true},{vigor:7,block:11}],
- ["adder","青矢",133,1,{poison:10,mark:4,exhaust:true},{poison:14,mark:6}],
- ["orrery","天球仪",134,1,{power:true,archive:1,draw:1},{cost:0}],
+ ["lumen","瓶中灯",132,1,{vigor:4,block:7,draw:1,exhaust:true},{vigor:5,block:10}],
+ ["adder","青矢",133,1,{poison:7,mark:3,exhaust:true},{poison:10,mark:4}],
+ ["orrery","天球仪",134,1,{power:true,archive:1},{draw:1}],
  ["diadem","月桂冠",135,1,{power:true,twilight:5,block:7},{block:10,twilight:7}],
- ["deluge","流星暴",136,2,{hit:2,times:4,all:true,exhaust:true},{times:5}],
- ["sting","蝎尾",137,2,{hit:3,times:4,venomPerHit:3},{hit:4,venomPerHit:4}],
+ ["deluge","流星暴",136,2,{hit:3,times:3,all:true,exhaust:true},{times:4}],
+ ["sting","蝎尾",137,2,{hit:3,times:3,venomPerHit:3},{times:4}],
  ["craneWing","纸翼",138,1,{block:12,draw:3,toss:1,exhaust:true},{cost:0}]
 ]);
 setCards("neutral",1,[
  ["needleNorth","指北",92,0,{draw:2,exhaust:true},{draw:3}],
  ["ration","路粮",94,1,{heal:4,draw:1,exhaust:true},{heal:6,draw:2}],
- ["snare","绊索",95,0,{weak:2,exhaust:true},{weak:3}],
+ ["snare","绊索",95,0,{weak:2,exhaust:true},{weak:3,block:3}],
  ["unlock","开锁",96,0,{vul:1,draw:1,exhaust:true},{vul:2}],
- ["mirrorCoin","双面币",93,1,{hit:8,block:5,exhaust:true},{hit:11,block:7}]
+ ["mirrorCoin","双面币",93,1,{hit:8,block:6,exhaust:true},{hit:11,block:8}]
 ]);
 setCards("neutral",2,[
- ["chalice","满杯",97,1,{power:true,ward:2,armor:2},{ward:3,armor:3}],
- ["equity","天平",143,0,{draw:2,toss:1,ward:1,exhaust:true},{draw:3}],
- ["oracle","先兆",144,1,{power:true,insight:1},{cost:0}],
- ["spectrum","虹光",145,2,{hit:16,all:true,weak:2,vul:2,exhaust:true},{hit:22}]
+ ["chalice","满杯",97,1,{power:true,armor:2,block:5},{armor:3,block:7}],
+ ["equity","天平",143,0,{draw:2,toss:1,exhaust:true},{draw:3}],
+ ["oracle","先兆",144,1,{power:true,insight:1},{draw:1}],
+ ["spectrum","虹光",145,2,{hit:13,all:true,weak:1,vul:1,exhaust:true},{hit:17,weak:2,vul:2}]
 ]);
 for(const [id,name,type,note] of [
  ["scar","墨迹","诅咒","无法移除。回合结束时消耗。"],
  ["debt","欠条","诅咒","无法打出。可在商店移除。"],
  ["daze","杂音","状态","无法打出。回合结束时消耗。"],
- ["burn","烫伤","状态","回合结束时受到 2 点伤害。"]
+ ["burn","灼伤","状态","回合结束时受到 2 点伤害。"]
 ])Cards[id]={id,name,type,art:12,cost:99,curse:true,note};
 // Each story owns a card. Keep these outside profession, reward and potion pools.
 const burdens=[
@@ -238,17 +238,17 @@ const burdens=[
 burdens.forEach(([id,name,note],i)=>Cards[id]={id,name,note,cost:99,art:212+i,curse:true,type:"诅咒"});
 const tales=[
  ["借风筝","借来的风","风筝线一直通到云上。你扯了一下，天空掉下来一截。","剪断线轴","kiteLine",0,{draw:2,toss:1,onTossEnergy:1},{draw:3},0,6],
- ["蜂蜡兵工厂","蜂巢壁垒","六角蜂房里整齐排着细小的盾牌。蜂群只肯把它们卖给过冬的人。","买下蜂房","waxWall",1,{block:9,spikes:2},{block:13},1,55],
- ["落星果园","坠星籽","每一颗果子里都有一场流星雨。摘下一颗，树枝就会向夜空升高一尺。","爬上树梢","pipRain",1,{hit:2,times:4,after:3},{times:5,after:4},0,7],
- ["野火集市","偷火","一团火在笼子里睡觉。摊主说它最喜欢吃旧纸。","赎出火种","fireThief",0,{burn:1,energy:1,block:4,exhaust:true},{energy:2},1,60],
- ["倒流瀑布","洄游","一尾玻璃鱼跃进你的口袋。它正沿着昨天的河流产卵。","迎着水流游回去","glassFin",1,{draw:3,toss:2,block:7},{block:11,draw:4},2,8],
- ["鲸落花园","鲸骨笛","海床上的骨架还在唱歌，每个低音都让珊瑚缩短一寸。","买下最短的肋骨","whaleFlute",1,{all:true,weak:2,poison:5,exhaust:true},{poison:8},3,65],
- ["暴雨邮局","逆潮信","你的信提前三天到了。信纸上只有一行字，叫你立刻回信。","折下一片屋瓦挡雨","rainLetter",0,{vigor:5,draw:1,onTossBlock:7},{vigor:7,onTossBlock:10},2,8],
- ["海底铸币厂","沉锚","铜币落下去，浮上来的是一枚挂着锁链的锚。你试着往回拉，整座船坞都摇了一下。","投入一袋钱","deepAnchor",2,{hit:14,shield:true,vul:2},{vul:3,hit:20},3,70],
- ["无人乐团","休止符","乐谱上有一小节空白。指挥棒停在那里，等你踩下第一拍。","踩碎一块琴键","silenceBar",0,{energy:2,draw:2,exhaust:true},{draw:3},4,10],
- ["悬钟铸坊","钟摆刃","两把铡刀交替摆动，中间的细线从未被切断。","买下那根线","pendBlade",1,{hit:4,times:3,mark:4},{hit:5,mark:6},5,80],
- ["日食温室","食光花","一朵黑色的向日葵在吞食阳光，影子里藏着一颗更小的太阳。","伸手摘下太阳","eclipseBud",1,{power:true,str:2,dex:2},{str:3,dex:3},4,11],
- ["无底藏书架","末页","空白书页从天花板不断飘落。你捡到的最后一页，写着这场战斗的结局。","买下结局","endPage",2,{all:true,hit:24,heal:5,exhaust:true},{hit:32,heal:7},5,85]
+ ["蜂蜡兵工厂","蜂巢壁垒","六角蜂房里整齐排着细小的盾牌。蜂群只肯把它们卖给过冬的人。","买下蜂房","waxWall",1,{block:8,spikes:1},{block:10,spikes:2},1,55],
+ ["落星果园","坠星籽","每一颗果子里都有一场流星雨。摘下一颗，树枝就会向夜空升高一尺。","爬上树梢","pipRain",1,{hit:2,times:3,after:2},{times:4,after:3},0,7],
+ ["野火集市","偷火","一团火在笼子里睡觉。摊主说它最喜欢吃旧纸。","赎出火种","fireThief",0,{burn:1,energy:1,block:4,exhaust:true},{block:7},1,60],
+ ["倒流瀑布","洄游","一尾玻璃鱼跃进你的口袋。它正沿着昨天的河流产卵。","迎着水流游回去","glassFin",1,{draw:3,toss:2,block:6},{block:8,draw:4},2,8],
+ ["鲸落花园","鲸骨笛","海床上的骨架还在唱歌，每个低音都让珊瑚缩短一寸。","买下最短的肋骨","whaleFlute",1,{all:true,weak:1,poison:4,exhaust:true},{weak:2,poison:6},3,65],
+ ["暴雨邮局","逆潮信","你的信提前三天到了。信纸上只有一行字，叫你立刻回信。","折下一片屋瓦挡雨","rainLetter",0,{vigor:2,draw:1,onTossBlock:5},{vigor:3,onTossBlock:7},2,8],
+ ["海底铸币厂","沉锚","铜币落下去，浮上来的是一枚挂着锁链的锚。你试着往回拉，整座船坞都摇了一下。","投入一袋钱","deepAnchor",2,{hit:10,shield:true,vul:1},{vul:2,hit:13},3,70],
+ ["无人乐团","休止符","乐谱上有一小节空白。指挥棒停在那里，等你踩下第一拍。","踩碎一块琴键","silenceBar",0,{energy:1,draw:1,exhaust:true},{draw:2},4,10],
+ ["悬钟铸坊","钟摆刃","两把铡刀交替摆动，中间的细线从未被切断。","买下那根线","pendBlade",1,{hit:3,times:3,mark:2},{hit:4,mark:3},5,80],
+ ["日食温室","食光花","一朵黑色的向日葵在吞食阳光，影子里藏着一颗更小的太阳。","伸手摘下太阳","eclipseBud",1,{power:true,str:1,dex:1},{str:2},4,11],
+ ["无底藏书架","末页","空白书页从天花板不断飘落。你捡到的最后一页，写着这场战斗的结局。","买下结局","endPage",2,{all:true,hit:17,heal:3,exhaust:true},{hit:22,heal:5},5,85]
 ];
 tales.forEach(([scene,name,,,id,cost,base,upgrade],i)=>define(id,name,200+i,cost,{...base,scene},upgrade));
 // The first offer is specific to the place. The second is always a cursed upgrade.
@@ -349,7 +349,7 @@ const levels=[
  "空库 · 前两幕首领的金币奖励减少 25%。",
  "消瘦 · 守灯人生命上限 −5，观星师 −4。",
  "暗价 · 未知房间的代价更高，收益减少。",
- "通胀 · 商店所有价格上涨 10%。",
+ "通胀 · 商品涨价 10%，删牌从 75 金币起，每次增加 30。",
  "狡诈 · 普通敌人的成长、防御或干扰增强。",
  "军阵 · 精英的专属被动和干扰招式增强。",
  "暴君 · 首领的护壳、干扰或转阶段强化。",
@@ -366,7 +366,7 @@ const relics={
  chalk:["白垩笔","第 2 回合开始时额外抽 2 张。","quill"],
  whistle:["骨哨","战斗开始时对所有敌人施加 1 层虚弱。","spike"],
  flaskBag:["挂瓶带","多一个药水槽。","potion"],
- acorn:["黑面包","打开宝箱房间时回复 6 点生命。","bag"],
+ acorn:["黑面包","打开宝箱房间时回复 10 点生命。","bag"],
  buttonhole:["银纽扣","每次喝药时获得 6 点格挡。","diamond"],
  tinder:["火绒","每回合首次主动消耗牌，获得 3 点格挡。","rest"],
  fan:["纸扇","本回合首次主动弃牌，获得 5 点格挡。","quill"],
@@ -375,28 +375,28 @@ const relics={
  clapper:["木梆","每回合第 2 张攻击牌结算后，获得 2 活力。","hammer"],
  mask:["猎人面具","战斗开始时对所有敌人施加 1 层易伤。","eye"],
  wick:["短灯芯","每回合首次失去生命时获得 4 点格挡。","lamp"],
- nettle:["荨麻手套","战斗开始时，对所有敌人施加 3 星印。","spike"],
+ nettle:["荨麻手套","战斗开始时，对所有敌人施加 2 星印。","spike"],
  chrysalis:["空蝉壳","每场战斗首次主动弃牌后抽 2 张。","leaf"],
  stormglass:["引雷瓶","每回合打出第 4 张牌后获得 1 点能量。","bolt"],
  boneDice:["骨骰","每回合首次主动消耗牌后获得 1 点能量。","diamond"],
  oar:["断桨","每场战斗前 2 回合开始时额外获得 1 能量。","hammer"],
- blackPearl:["黑珍珠","每次打出能力牌，抽 1 张并获得 5 格挡。","orbit"],
+ blackPearl:["黑珍珠","每次打出能力牌，抽 1 张并获得 3 格挡。","orbit"],
  moth:["灯蛾","战斗开始时获得 1 力量和 1 敏捷。","sun"],
  bloodGlass:["血色沙漏","每回合首次失去生命时获得 1 力量。","drop"],
  lockbox:["旧弹匣","每场战斗第一次洗牌时获得 2 能量与 8 格挡。","bag"],
- emberCage:["囚火笼","每回合多 1 能量。战斗开始时向弃牌堆加入 2 张烫伤。","rest"],
+ emberCage:["囚火笼","每回合多 1 能量。战斗开始时向弃牌堆加入 2 张灼伤。","rest"],
  blackSail:["黑帆","每回合多 1 能量。战斗开始时所有敌人获得 2 点力量。","map"],
  hungry:["饥饿面具","每回合多 1 能量。每回合少抽 1 张牌。","eye"],
  corset:["荆冠束带","每回合多 1 能量。拾取时失去 12 点生命上限，至少保留 1 点。","spike"],
  seal:["血印契据","每回合多 1 能量。拾取时向牌组加入 2 张欠条。","drop"],
- tideClock:["潮汐摆钟","奇数回合多抽 2 张，偶数回合多 2 能量。","compass"],
- basilisk:["蛇眼王印","战斗开始时所有敌人获得 9 中毒和 2 虚弱。","eye"],
- fortress:["活体城堡","每回合开始时保留至多 10 格挡，并获得 3 格挡。","tower"],
+ tideClock:["潮汐摆钟","奇数回合多抽 1 张，偶数回合多 2 能量。","compass"],
+ basilisk:["蛇眼王印","战斗开始时所有敌人获得 6 中毒和 1 虚弱。","eye"],
+ fortress:["活体城堡","每回合开始时保留至多 6 格挡，并获得 3 格挡。","tower"],
  tongs:["火钳","每回合首次主动消耗牌时抽 1 张。","hammer"],
- liner:["铜衬板","战斗开始时，在手牌中加入 1 张盾刺。","shield"],
+ liner:["铜衬板","战斗开始时，在手牌中加入 2 张盾刺。","shield"],
  brass:["铜指套","每打出 3 张盾刺，获得 1 力量。","spike"],
- glass:["星砂瓶","每场战斗首次使用多段攻击时，结算后获得 4 活力。","potion"],
- moon:["月盘","每回合打出首张攻击牌，获得 3 点格挡。","orbit"],
+ glass:["星砂瓶","每场战斗首次使用多段攻击时，结算后获得 3 活力。","potion"],
+ moon:["月盘","每回合打出首张攻击牌，获得 2 点格挡。","orbit"],
  lens:["双色镜","每回合首次获得卡牌给予的活力时，多获得 1 点。","eye"],
  compass2:["风向标","每回合第 3 张攻击牌打完，获得 1 层力量。","compass"],
  kite:["缝线风筝","每回合第 3 张技能牌打完，获得 1 点敏捷。","quill"],
@@ -406,11 +406,11 @@ const relics={
  spool:["纺锤","每场战斗首次击杀时，抽 1 张并获得 1 点能量。","diamond"],
  plate:["挡潮板","第 2 回合开始时获得 12 点格挡。","shield"],
  crane:["纸鹤","每场战斗首次洗牌时抽 2 张。","leaf"],
- bell:["哑钟","每场战斗开始时获得 2 层净化。","sun"],
+ bell:["哑钟","第 2 回合开始获得 6 点格挡，抽 1 张牌。","sun"],
  pact2:["旧日怀表","每回合多抽 2 张，但每回合只能打 6 张牌。","sun"],
  engine:["沉重飞轮","每回合多 1 能量，但第一回合少抽 2 张。","knot"],
 
- lamp:["长明灯","每次战斗胜利后回复 6 点生命。","lamp"],
+ lamp:["长明灯","每回合第一次达到 10 点格挡时，生成 1 张盾刺。","lamp"],
  fang:["狼牙","战斗开始时获得 1 点力量。","sword"],
  shield:["古盾","战斗开始时获得 10 点格挡。","shield"],
  sun:["日轮","首回合多 1 点能量，多抽 1 张牌。","sun"],
@@ -461,11 +461,20 @@ const potions={
  draw:["灵感茶","抽 3 张牌","#7b72c2"],
  toxic:["蛇毒","对单个敌人施加 8 层中毒","#79a636",true],
  burst:["爆裂墨水","对单个敌人造成 20 点伤害","#933c5c",true],
- clear:["净水","清除自身异常，获得 1 层净化","#59cacf"],
+ clear:["净水","移除已有的虚弱、易伤、脆弱和中毒","#59cacf"],
  smoke:["烟雾","对所有敌人施加 3 层虚弱","#8089a5"],
  crack:["碎石剂","对所有敌人施加 3 层易伤","#b47751"]
 };
 const statuses={
+ splitFire:["分炉","保留盾刺。每回合第一张盾刺伤害增加此数值。"],
+ ironPulse:["铁心","每次损失生命时，为下回合储存格挡。"],
+ nextArmor:["待发格挡","下回合开始时额外获得的格挡。"],
+ breakWard:["破盔","每回合开始时，每层能力支付 2 生命并获得格挡。"],
+ spikeHeat:["添炭","本回合盾刺伤害提高。"],
+ spikeWard:["封炉","本回合每消耗一张盾刺获得格挡。"],
+ spikeHeal:["血钉","本回合打出盾刺时回复生命。"],
+ attackWard:["穿刺","本回合每打出一张攻击获得格挡。"],
+ roar:["狮吼","本回合易伤的敌人对你造成的攻击伤害减半。"],
  bloom:["繁花","本轮受到不足 2 段攻击，行动后回复等量生命。伤害被挡住也算一段。"],
  pitch:["焦油","每轮首次攻击穿透格挡时，往你的弃牌堆塞入等量烫伤。"],
  chorus:["和声","你每回合打出第 2 张技能后，她获得等量格挡。"],
@@ -473,14 +482,14 @@ const statuses={
  slow:["迟滞","你每打出一张牌，本轮每段攻击降低 1 点基础伤害。数字是每段最多降低的点数。"],
  mark:["星印","每段攻击结算前消耗 1 层，基础伤害增加 3 点。不会随回合流逝。"],
  retaliate:["反击","本轮每受到一段攻击就反击等量伤害，包括完全格挡的攻击。"],
- bloodRage:["沸血","每轮首次损失生命后获得等量力量。支付生命也会触发。"],
+ bloodRage:["沸血","本回合内每次主动支付生命后获得等量力量。"],
  bloodShield:["护心","每次损失生命后获得等量格挡。"],
  quiver:["钉匣","每回合开始生成等量盾刺。"],
  serrate:["锯齿","盾刺基础伤害增加等量数值。"],
  spite:["震返","每受到一段攻击后获得等量格挡。"],
  march:["冲锋","每回合打出第二张攻击时获得等量能量。"],
  drum:["战鼓","每回合开始获得等量力量。"],
- embers:["铸剑","每主动消耗一张牌，对所有敌人造成等量伤害。"],
+ embers:["铸剑","盾刺攻击全体敌人，伤害提高此数值。"],
  memory:["夜灯","每回合首次额外抽到牌时获得等量活力。起手抽牌除外。"],
  venom:["疫雾","攻击每一段都施加等量中毒。"],
  drizzle:["骤雨","每主动弃一张牌，对所有敌人造成等量伤害。"],
@@ -490,7 +499,7 @@ const statuses={
  archive:["天球仪","每回合首次主动弃牌时获得等量能量。"],
  twilight:["月桂冠","每回合首次额外抽到牌时获得等量格挡。"],
  insight:["先兆","每回合开始时多抽等量卡牌。"],
- forge:["锻炉","每消耗一张牌，获得等量格挡。"],
+ forge:["锻炉","每生成一张盾刺，获得等量格挡。"],
  temper:["战旗","每回合首次主动消耗时获得等量力量。"],
  scavenge:["浴火","每回合前两次主动消耗时各抽等量牌。"],
  carry:["灯台","每轮保留至多等量格挡。"],
@@ -630,14 +639,17 @@ function enter(g,j){
  if(g.room==="event")g.room=unknown(g);
  g.phase=g.room;
  if(g.room==="shop")g.shop=makeShop(g);
- if(g.room==="chest"&&has(g,"acorn"))heal(g,6);
+ if(g.room==="chest"&&has(g,"acorn"))heal(g,10);
  if(g.room==="chest")g.chest={item:offer(g)[0],gold:rand(18,36)};
  if(["fight","elite","boss"].includes(g.room))battleStart(g)
 }
 function price(g,n){
  return Math.round(n*(g.a>=16?1.1:1)*(has(g,"sale")?.8:1))
 }
-const removalPrice=g=>price(g,75+25*g.removals);
+function removalPrice(g){
+ const amount=g.a>=16?75+30*g.removals:50+25*g.removals;
+ return Math.round(amount*(has(g,"sale")?.8:1))
+}
 function makeShop(g){
  const cards=[];
  for(let t of ["攻击","攻击","技能","技能","能力","银","金"]){
@@ -711,13 +723,13 @@ function events(g){
  return [
  ["回声井","一口倒映过去的井，只能许一次愿。",[["永久移除一张牌","remove",!canDrop],["饮水，回复 "+(h?12:18)+" 点生命","heal"]]],
  ["夜班装订师","她只修补旧纸，从不接收印过诅咒的书。",[["花 "+fee+" 金币，指定升级一张牌","paid",!can||g.gold<fee],["变换一张牌，得到随机职业牌","change",!can],["离开","skip"]]],
- ["废旧瞭望台","绳梯已经腐烂。一只有锁的背包卡在顶层。",[[ "失去 "+cut+" 点生命，获得随机遗物","blood",g.hp<=cut],["剪下铜扣，获得 "+(h?20:34)+" 金币","gold"]]],
+ ["废旧瞭望台","绳梯已经腐烂。一只有锁的背包卡在顶层。",[[ "失去 "+cut+" 点生命，获得随机遗物","blood",g.hp<=cut],["剪下铜扣，获得 "+(h?50:60)+" 金币","gold"]]],
  ["薄荷野餐","整片草地上只有一份餐具。篮底压着一张要你签名的欠条。",[["吃掉薄荷饼，回复 25% 最大生命","meal"],["带走种子，生命上限和生命增加 "+(h?4:6),"grow"],["签字，获得遗物和诅咒「欠条」","debt"]]],
- ["旧风筝铺","老板想找人试飞，风筝上挂着沉甸甸的金币。",[["收下 "+(h?95:130)+" 金币与诅咒「欠条」","rich"],["只卖线轴，获得 20 金币","small"]]],
+ ["旧风筝铺","老板想找人试飞，风筝上挂着沉甸甸的金币。",[["收下 "+(h?95:130)+" 金币与诅咒「欠条」","rich"],["只卖线轴，获得 50 金币","small"]]],
  ["灰烬档案","被撕掉的那一页还带着温度。",[["随机升级 "+(h?1:2)+" 张牌","forge",!can],["指定升级一张牌","upgrade",!can],["离开","skip"]]],
  ["山岗上的药师","草药捆成小束，捆绳的打法似曾相识。",[["花 25 金币买 1 瓶随机药水","bottle",g.gold<25||g.pot.length>=slots(g)],["回复 "+(h?12:18)+" 点生命","heal"]]],
  ["潮间抄本","水面能复写一页手稿，纸张的代价是你的血。",[["失去 "+cut+" 点生命，复制指定牌","copy",g.hp<=cut],["离开","skip"]]],
- ["船舱拳赛","船长将自己的收藏押在了擂台上。",[["挑战精英，胜利后额外获得 80 金币","arena"],["收取看门费，获得 20 金币","small"]]],
+ ["船舱拳赛","船长将自己的收藏押在了擂台上。",[["挑战精英，胜利后额外获得 80 金币","arena"],["收取看门费，获得 50 金币","small"]]],
  ["沉船税关","关员看了看你的包，又看了看一旁的旧货堆。",[["交出 "+fee+" 金币，换取遗物","buyRelic",g.gold<fee],["得到一件遗物和一张欠条","debt"],["离开","skip"]]],
  ["漂流信","信里是未来的自己写下的牌谱。",[["选一张罕见职业牌","draft"],["移除一张牌","remove",!canDrop],["离开","skip"]]],
  ["钟匠之约","钟匠可以偷走你一小段寿命，换来新手艺。",[["失去 "+(h?8:5)+" 点生命上限，选择一张稀有职业牌","rare"],["离开","skip"]]],
@@ -792,8 +804,8 @@ function chooseEvent(g,i){
  if(code==="grow"){let n=h?4:6;g.max+=n;heal(g,n)}
  if(code==="heal")heal(g,h?12:18);
  if(code==="meal")heal(g,Math.floor(g.max/4));
- if(code==="small")g.gold+=20;
- if(code==="gold")g.gold+=h?20:34;
+ if(code==="small")g.gold+=50;
+ if(code==="gold")g.gold+=h?50:60;
  if(["rich","debt"].includes(code))g.deck.push("debt");
  if(code==="rich")g.gold+=h?95:130;
  if(code==="bottle"){g.gold-=25;const id=pick(Object.keys(potions));g.pot.push(id);return potions[id][0]}
@@ -1008,8 +1020,152 @@ function monsters(g,preview){
     if(k===6)add("吞书者",14,[160,176],[{atk:[18,20],junk:2},{atk:[7,8],times:3},{str:3,block:14}],{ritual:hard?3:2})
    }
  }
+ formation(g,foes,add,zone,hard);
  return foes
 }
+// Each escort has its own tempo. The encounter leader remains in slot zero.
+function formation(g,foes,add,zone,hard){
+ const act=g.act,leader=foes[0],boss=g.room==="boss",elite=g.room==="elite";
+ const escort=(name,art,hp,moves)=>add(name,art,[hp,hp+3],moves,{escort:true});
+ if(boss){
+   switch(leader.name){
+     case "织网女王":
+       escort("蝙蝠",4,12,[{atk:3},{poison:1},{atk:4}]);
+       escort("孢子兵",16,14,[{block:4},{cover:5},{atk:5}]);break;
+     case "花冠鹿王":escort("花间信使",35,17,[{block:3},{atk:5},{cover:6}]);break;
+     case "黑帆提督":
+       escort("掌旗鹦鹉",37,23,[{cover:6},{atk:4},{str:2}]);
+       escort("提火桶",39,24,[{windup:10},{atk:4},{burn:1}]);break;
+     case "珍珠歌后":escort("宝珠守望",40,33,[{cover:9},{atk:6},{block:7,weak:1}]);break;
+     case "千页龙":
+       escort("活页咒典",23,34,[{junk:1},{atk:6},{cover:10}]);
+       escort("上弦鸟",13,29,[{atk:5},{block:7},{atk:4,times:2}]);break;
+   }
+   if(foes.length>1&&act!==2)leader.max=leader.hp=Math.round(leader.hp*.89)
+ }else if(foes.length===2&&(elite?act===2:[6,10].includes(g.lastPack)||act===2&&g.lastPack===3)){
+   const pos=act===3?6:act===1?zone:zone?zone+1:3;
+   const [name,art]=[
+     ["幼狼",1],["偷穗鸦",33],["粉绒蛾",35],["漂灯",11],["鹦鹉炮手",37],["吹泡手",41],["报晓机关",13]
+   ][pos];
+   if(!foes.some(f=>f.name===name)){
+     const damage=[0,4,6,8][act];
+     const entries=[
+       [{str:2},{atk:4},{atk:2,times:2}],
+       [{junk:1},{atk:4},{block:4}],
+       [{poison:1},{atk:3},{weak:1}],
+       [{frail:1},{atk:damage},{junk:1}],
+       [{block:5},{atk:damage,burn:1},{atk:3,times:2}],
+       [{poison:2},{block:6},{atk:damage}],
+       [{atk:3,times:2},{junk:1},{atk:damage}]
+     ];
+     escort(name,art,[0,13,20,30][act],entries[pos])
+   }
+ }
+ if(act===2){
+   for(const f of foes){
+     f.max=f.hp=Math.ceil(f.hp*(boss?1.045:elite?1.075:1.09));
+     if(!f.escort)for(const m of f.moves)if(m.atk)m.atk+=m.times?1:boss?1:2
+   }
+ }
+ for(const f of foes){
+   f.act=act;f.formation=foes.length>1;
+   f.trait=tacticText(f);
+ }
+}
+// Conditions are visible during targeting. No random rolls in intent previews.
+// The same entry supplies the bestiary hint and the live intent.
+const reactions={
+ 弯刀窃贼:["半血后收刀护身，单击附带 4 格挡。",(m,b,f)=>{if(m.atk&&!m.times&&f.hp*2<=f.max)m.block=4}],
+ 拦路贼:["对易伤目标重击额外造成 2 伤害。",(m,b)=>{if(m.atk&&!m.weak&&b.vul)m.atk+=2}],
+ 瘴气蝠:["目标中毒时，连击额外施加 1 中毒。",(m,b)=>{if(m.times&&b.poison)m.poison=1}],
+ 弹弓兔:["蓄力时被打两次会放下弹弓，改为防御。",(m,b,f)=>{if(m.windup&&f.hitsTaken>=2){delete m.windup;m.block=6}}],
+ 雾哨:["同伴阵亡后，干扰改为 7 点突刺。",(m,b,f,n)=>{if(m.junk&&!n){delete m.junk;m.atk=7}}],
+ 月哨:["雾中伏击，未受击时攻击附带 3 格挡。",(m,b,f)=>{if(m.atk&&!f.hitsTaken)m.block=3}],
+ 镰月稻王:["在收割前连击三次能斩断麦捆，阻止杂音。",(m,b,f)=>{if(f.hitsTaken>=3)delete m.junk}],
+ 谷仓鼠兵:["受到两次攻击后，藏粮防御减少 4。",(m,b,f)=>{if(m.block&&f.hitsTaken>=2)m.block=Math.max(0,m.block-4)}],
+ 持耙鼠兵:["同伴倒下后挥耙代替防御，造成 6 伤害。",(m,b,f,n)=>{if(m.block&&!n){delete m.block;m.atk=6}}],
+ 稻草使者:["目标已有易伤时改为点火，加入一张灼伤。",(m,b)=>{if(m.vul&&b.vul){delete m.vul;m.burn=1}}],
+ 草叉手:["连刺时若带有虚弱，每击再减 1。",(m,b,f)=>{if(m.times&&f.weak)m.atk--}],
+ 长枪鼠将:["未遭攻击时，整队额外获得 5 格挡。",(m,b,f)=>{if(m.str&&!f.hitsTaken)m.block+=5}],
+ 扑击手:["蓄势时受到两次攻击会放弃强化，改为招架。",(m,b,f)=>{if(m.str&&f.hitsTaken>=2){delete m.str;m.block=4}}],
+ 橡果卫兵:["半血后用果壳掩护连击，获得 4 格挡。",(m,b,f)=>{if(m.times&&f.hp*2<=f.max)m.block=4}],
+ 玫瑰小野猪:["受伤过半后，单次冲锋伤害增加 3。",(m,b,f)=>{if(m.atk&&!m.times&&f.hp*2<f.max)m.atk+=3}],
+ 迷香蛾:["已有虚弱时改为散播 2 中毒。",(m,b)=>{if(m.weak&&b.weak){delete m.weak;m.poison=2}}],
+ 榛子卫兵:["身上有易伤就无法举盾。",(m,b,f)=>{if(f.vul)delete m.block}],
+ 花丛伏兵:["有同伴且未受击时，伏击伤害增加 2。",(m,b,f,n)=>{if(m.atk&&n&&!f.hitsTaken)m.atk+=2}],
+ 藤蔓幼猪:["受伤过半后蓄力时用藤蔓获得 5 格挡。",(m,b,f)=>{if(m.windup&&f.hp*2<f.max)m.block=5}],
+ 树梢扑翼:["散毒前受到两次攻击，中毒减少 1。",(m,b,f)=>{if(m.poison&&f.hitsTaken>=2)m.poison--}],
+ 漂灯:["强化时受到攻击就无法塞入杂音。",(m,b,f)=>{if(m.str&&f.hitsTaken)delete m.junk}],
+ 甲板水手:["列阵时每名同伴提供 2 额外格挡。",(m,b,f,n)=>{if(m.block)m.block+=2*n}],
+ 潮灯:["熄灯时落单会舍弃杂音，改为施加 2 脆弱。",(m,b,f,n)=>{if(m.junk&&!n){delete m.junk;m.frail=2}}],
+ 幽灵领航员:["目标虚弱时，挥刀附带 1 易伤。",(m,b)=>{if(m.atk&&b.weak)m.vul=1}],
+ 墨汁画师:["挥毫前被击中三次，杂音改为自身 4 格挡。",(m,b,f)=>{if(m.junk&&f.hitsTaken>=3){delete m.junk;m.block=4}}],
+ 浪尖哨兵:["蓄力时若虚弱则退守，获得 10 格挡。",(m,b,f)=>{if(m.windup&&f.weak){delete m.windup;m.block=10}}],
+ 潮底灯:["目标脆弱时连击每段伤害增加 1。",(m,b)=>{if(m.times&&b.frail)m.atk++}],
+ 甲板炮兵:["装填时被击中两次，无法加入灼伤，改为 5 格挡。",(m,b,f)=>{if(m.burn&&f.hitsTaken>=2){delete m.burn;m.block=5}}],
+ 绳索水手:["独自作战时放弃格挡，攻击增加 3。",(m,b,f,n)=>{if(m.block&&!n){delete m.block;m.atk+=3}}],
+ 巡舱刀手:["目标已有虚弱时，单击改为追加 3 伤害。",(m,b)=>{if(m.weak&&b.weak){delete m.weak;m.atk+=3}}],
+ 桅顶哨兵:["侦察时若未受击，额外获得 6 格挡。",(m,b,f)=>{if(m.junk&&!f.hitsTaken)m.block=6}],
+ 珍珠枪兵:["带有中毒时，强化阶段格挡减半。",(m,b,f)=>{if(m.str&&f.poison)m.block=Math.floor(m.block/2)}],
+ 王庭长枪:["半血后防御时附带 5 点反攻。",(m,b,f)=>{if(m.block&&f.hp*2<=f.max)m.atk=5}],
+ 贝壳伏兵:["破防前受到两次攻击，改为缩壳获得 8 格挡。",(m,b,f)=>{if(m.vul&&f.hitsTaken>=2){delete m.vul;m.block=8}}],
+ 浮光守卫:["易伤时无法在举盾时强化力量。",(m,b,f)=>{if(f.vul&&m.block)delete m.str}],
+ 吹泡手:["打破气泡需要两段命中，阻止其施毒时获得格挡。",(m,b,f)=>{if(m.poison&&f.hitsTaken>=2)delete m.block}],
+ 断刃螯虾:["夹击时有同伴则额外获得 3 格挡。",(m,b,f,n)=>{if(m.block&&n)m.block+=3}],
+ 毒刺龙虾:["目标中毒时，举钳再获得 4 格挡。",(m,b)=>{if(m.block&&b.poison)m.block+=4}],
+ 失眠学者:["本回合打出至少 5 张牌，打断抄写杂音。",(m,b)=>{if(b.used>=5)delete m.junk}],
+ 铜鸟:["强化前连击三次，使它折翼，改为 6 格挡。",(m,b,f)=>{if(m.str&&f.hitsTaken>=3){delete m.str;m.block=6}}],
+ 猫头鹰:["夜袭前使用至少两张技能，伤害降低 4。",(m,b)=>{if(m.atk&&b.skills>=2)m.atk-=4}],
+ 走失的禁书:["本轮主动弃牌可以打断书页施加的虚弱。",(m,b)=>{if(b.tossed)delete m.weak}],
+ 炉膛铁匠:["蓄力时每受一段攻击，获得的格挡减少 3。",(m,b,f)=>{if(m.windup)m.block=Math.max(0,m.block-3*(f.hitsTaken||0))}],
+ 活页咒典:["受到两次攻击时，诅咒只施加虚弱。",(m,b,f)=>{if(f.hitsTaken>=2)delete m.junk}],
+ 上弦鸟:["蓄力时未被攻击则额外获得 8 格挡。",(m,b,f)=>{if(m.windup&&!f.hitsTaken)m.block=8}]
+};
+function tacticText(f){
+ const text=[];
+ if(reactions[f.name])text.push(reactions[f.name][0]);
+ if(f.moves.some(m=>m.cover))text.push("保护血量比例最低的队友。行动前队友全灭则自保，下次落单改为攻击。");
+ if(f.escort)text.push("随从在主将倒下后会抢攻。");
+ if(f.name==="织网女王")text.push("随从全部倒下后，织网回合改为毒咬。");
+ if(f.name==="黑帆提督")text.push("只要火桶还在，首轮齐射就会多一炮。");
+ if(f.name==="珍珠歌后")text.push("守望者倒下后，咏唱改为攻击并施毒。");
+ if(f.name==="千页龙")text.push("咒典存活时，龙息额外塞入一张杂音。");
+ if(f.name==="潮汐祭司")text.push("首次带星印或中毒退潮时，净化自身并获得 19 格挡。每场限一次。");
+ if(f.name==="提火桶"||f.name==="铅皮火桶"||f.name==="爆破手")text.push("蓄力时生命不足一半会提前引爆。");
+ if(/狼|獠牙|鲨|猎犬/.test(f.name))text.push("嗅到破绽，目标易伤时每击额外 +2。");
+ if(/海马|乐师|号手|吹奏者/.test(f.name))text.push("队友受重创时，首个非攻击行动改为合奏，强化全队。");
+ if(/菇|孢子兵|毒粉|水母|女巫|歌者/.test(f.name))text.push("对中毒目标攻击时追加 1 中毒。");
+ if(f.formation&&/炮手|射手|暗哨|学徒|刀客/.test(f.name))text.push("同伴全部倒下后，首个攻击动作改为双击。");
+ if(/齿轮|滚刀车|打谷机|收割机|脱粒机|发条|机关/.test(f.name))text.push("连续挨打三次后卡壳，本轮每击伤害减 3。");
+ if(/蟹|甲虫|铁螯|重钳|甲虾|骑士/.test(f.name))text.push("未受到攻击时，防御招式再加 4 格挡。");
+ if(/蝙蝠|蝶后|绒蛾|鹦鹉|乌墨|海鸥|鸦/.test(f.name))text.push("本轮受到至少两段攻击，下一次攻击伤害减 2。");
+ return text.join("")
+}
+function tacticalMove(b,f){
+ const idx=(b.turn-1)%f.moves.length,base=f.moves[idx],m={...base};
+ const allies=(b.foes||[]).filter(a=>a!==f&&a.hp>0);
+ const alone=!allies.length,act=f.act||1;
+ reactions[f.name]?.[1](m,b,f,allies.length);
+ if(m.cover&&alone)return {atk:[0,9,14,18][act],solo:true};
+ if(f.escort&&b.foes[0].hp<=0&&!m.atk)return {atk:act*3+3,solo:true};
+ if(f.name==="织网女王"&&alone&&idx===2)return {atk:11,poison:2};
+ if(f.name==="黑帆提督"&&idx===0&&allies.some(a=>a.name==="提火桶"))m.times++;
+ if(f.name==="珍珠歌后"&&alone&&idx===2)return {atk:16,poison:3};
+ if(f.name==="千页龙"&&idx===0&&allies.some(a=>a.name==="活页咒典"))m.junk++;
+ if(f.name==="潮汐祭司"&&!f.cleansed&&idx===2&&(f.poison||f.mark))return {cleanse:true,block:19};
+ if(m.windup&&f.hp*2<f.max&&["提火桶","铅皮火桶","爆破手"].includes(f.name))return {atk:16,burn:1};
+ if(!m.atk&&!f.sang&&/海马|乐师|号手|吹奏者/.test(f.name)&&allies.some(a=>a.hp*2<a.max))return {rally:2};
+ if(f.formation&&alone&&m.atk&&idx===f.moves.findIndex(a=>a.atk)&&/炮手|射手|暗哨|学徒|刀客/.test(f.name)){
+   m.atk=Math.ceil(m.atk*(m.times||1)*.66);m.times=2
+ }
+ if(m.atk&&b.vul&&/狼|獠牙|鲨|猎犬/.test(f.name))m.atk+=2;
+ if(m.atk&&b.poison&&/菇|孢子兵|毒粉|水母|女巫|歌者/.test(f.name))m.poison=(m.poison||0)+1;
+ if(m.atk&&f.hitsTaken>=3&&/齿轮|滚刀车|打谷机|收割机|脱粒机|发条|机关/.test(f.name))m.atk=Math.max(1,m.atk-3);
+ if(m.atk&&f.hitsTaken>=2&&/蝙蝠|蝶后|绒蛾|鹦鹉|乌墨|海鸥|鸦/.test(f.name))m.atk=Math.max(1,m.atk-2);
+ if(m.block&&!f.hitsTaken&&/蟹|甲虫|铁螯|重钳|甲虾|骑士/.test(f.name))m.block+=4;
+ return m
+}
+
 function battleStart(g){
  g.phase="battle";
  const foes=monsters(g);
@@ -1019,19 +1175,19 @@ function battleStart(g){
  if(has(g,"ribbon"))b.vigor+=3;
  if(has(g,"moth")){b.dex++;b.str++}
  if(has(g,"emberCage"))b.discard.push("burn","burn");
- if(has(g,"fortress")){b.carry+=10;b.armor+=3}
+ if(has(g,"fortress")){b.carry+=6;b.armor+=3}
  for(const f of foes){
    if(has(g,"whistle"))f.weak++;
    if(has(g,"mask"))f.vul++;
-   if(has(g,"nettle"))f.mark+=3;
+   if(has(g,"nettle"))f.mark+=2;
    if(has(g,"blackSail"))f.str+=2;
-   if(has(g,"basilisk")){f.poison+=9;f.weak+=2}
+   if(has(g,"basilisk")){f.poison+=6;f.weak+=1}
  }
  if(g.wager){foes.forEach(f=>f.str+=2);b.wager=true;g.wager=false}
  b.overture=!!g.overture;g.overture=false;
  b.lockbox=has(g,"lockbox");
  b.armor+=has(g,"gem")?2:0;b.str+=Number(has(g,"fang"))+2*Number(has(g,"compass"));
- b.dex+=Number(has(g,"boot"))+Number(has(g,"compass"));b.thorn=has(g,"claw")?2:0;b.ward=Number(has(g,"water"))+2*Number(has(g,"bell"));
+ b.dex+=Number(has(g,"boot"))+Number(has(g,"compass"));b.thorn=has(g,"claw")?2:0;b.ward=Number(has(g,"water"));
  startTurn(g)
 }
 // Slot origins are transient. Keep duplicate cards distinct without changing saves.
@@ -1071,6 +1227,8 @@ function updateBattle(b){
 }
 function startTurn(g){
  const b=g.b;
+ b.lamp=has(g,"lamp");b.lit=false;b.made=0;
+ b.spikeHeat=b.spikeWard=b.spikeHeal=b.attackWard=b.roar=0;
  b.flow=b.tossed=b.lost=b.retaliate=b.multis=0;
  b.last="";b.choice=null;
  b.gifts=[];
@@ -1080,45 +1238,56 @@ function startTurn(g){
  b.block=b.armor+(first&&has(g,"shield")?10:0)+(b.turn===2&&has(g,"plate")?12:0)+Math.min(b.block||0,b.nextStore?Infinity:b.carry);b.nextStore=false;
  if(has(g,"orbit")){b.vigor++;b.block++}
  if(first&&b.overture)b.energy+=2;
+ if(b.turn===2&&has(g,"bell"))b.block+=6;
  if(b.turn===3&&has(g,"nut"))b.block+=14;
  if(has(g,"tideClock")&&!(b.turn%2))b.energy+=2;
  if(has(g,"oar")&&b.turn<=2)b.energy++;
  b.str+=b.drum;
- draw(b,5+3*Number(!!(first&&b.overture))-Number(has(g,"hungry"))+2*Number(has(g,"tideClock")&&b.turn%2===1)+2*Number(has(g,"chalk")&&b.turn===2)+b.insight+Number(has(g,"book"))+2*Number(has(g,"pact2"))+(first?Number(has(g,"sun"))+2*Number(has(g,"ink"))-2*Number(has(g,"engine")):0),true);
- if(first&&has(g,"liner"))createSpike(b,1);
+ b.block+=b.nextArmor;b.nextArmor=0;
+ for(const id of b.powers)if(Cards[id]?.breakWard){
+   loseLife(g,2,true);
+   if(!g.hp){finish(g);return}
+   b.block+=Cards[id].breakWard
+ }
+ draw(b,5+Number(b.turn===2&&has(g,"bell"))+3*Number(!!(first&&b.overture))-Number(has(g,"hungry"))+Number(has(g,"tideClock")&&b.turn%2===1)+2*Number(has(g,"chalk")&&b.turn===2)+b.insight+Number(has(g,"book"))+2*Number(has(g,"pact2"))+(first?Number(has(g,"sun"))+2*Number(has(g,"ink"))-2*Number(has(g,"engine")):0),true);
+ checkLamp(b);
+ if(first&&has(g,"liner"))createSpike(b,2);
  if(b.quiver)createSpike(b,b.quiver);
  b.foes.forEach(f=>{if(f.hp>0){f.hitsTaken=0;f.mark+=b.stencil;f.poison+=b.mist;f.shellReady=true}})
 }
 function intent(b,f,poisonApplied=false){
- const m=f.moves[(b.turn-1)%f.moves.length];
- return {...m,damage:m.atk?Math.floor((Math.max(0,m.atk+f.str-Math.min(b.used||0,f.slow||0))+(f.windup>(poisonApplied?0:f.poison)?10:0))*(f.weak?.75:1)*(b.vul?1.5:1)):0}
+ const m=tacticalMove(b,f);
+ return {...m,damage:m.atk?Math.floor((Math.max(0,m.atk+f.str-Math.min(b.used||0,f.slow||0))+(f.windup>(poisonApplied?0:f.poison)?10:0))*(f.weak?.75:1)*(b.vul?1.5:1)*(b.roar&&f.vul?.5:1)):0}
 }
 function timesFor(c,b){
+ if(c.xCost)return b?.energy||0;
+ if(c.perSpike)return b?.made||0;
  return (c.times||1)+(b?.flow?c.flowHits||0:0)+(b?.last==="技能"?c.skillHits||0:0)
 }
 function cardHit(c,b,f){
  const base=c.hit+(b?.str||0)*(c.scaling||1)+(b?.vigor||0)+(c.shield&&b?b.block:0)
    +(c.fireBonus||0)*(b?.spent||0)+(c.spikeBonus||0)*(b?.spikeCount||0)
    +(c.woundHit||0)*(b?.wounds||0)+(c.thornBonus||0)*((b?.thorn||0)+(b?.retaliate||0))
-   +(c.id.startsWith("spike")?b?.serrate||0:0)+(b?.attacks?c.comboHit||0:0)
+   +(isSpike(c.id)&&b?b.serrate+b.spikeHeat+b.embers+(!b.spikesPlayed?b.splitFire:0):0)+(b?.attacks?c.comboHit||0:0)
    +(b?.tossed||0)*(c.tossHit||0)+(b?.last==="技能"?c.skillHit||0:0)
-   +(f?.vul?c.vulBonus||0:0)+(f?.poison||0)*(c.venomHit||0)+(f?.mark?3:0);
+   +(f?.vul?c.vulBonus||0:0)+(f?.poison||0)*(c.venomHit||0)+(f?.mark?3+(c.markedHit||0):0);
  const dealt=Math.floor(base*(b?.weak?.75:1)*(f?.vul?1.5:1));
  return Math.max(0,dealt-(f?.shellReady?f.shell:0))
 }
 function cardBlock(c,b,f){
- const block=c.block+(b?.dex||0)+(c.starShield?b?.vigor||0:0)+(b?.block?c.stackBlock||0:0)
+ const block=c.block+(c.strGuard||0)*Math.max(0,b?.str||0)+(b?.dex||0)+(c.starShield?b?.vigor||0:0)+(b?.block?c.stackBlock||0:0)
    +(c.spentBlock||0)*(b?.spent||0)+(c.woundBlock||0)*(b?.wounds||0)
    +(b?.flow?c.flowBlock||0:0)+(c.venomBlock||0)*(f?.poison||0);
  return Math.floor(block*(b?.frail?.75:1))
 }
-function loseLife(g,n){
+function loseLife(g,n,active=false){
  if(n<=0)return;
  const b=g.b;
  g.hp=Math.max(0,g.hp-n);
- b.wounds++;
+ b.wounds++;b.nextArmor+=b.ironPulse;
+ if(active)b.str+=b.bloodRage;
  if(++b.lost===1){
-   b.str+=b.bloodRage+Number(has(g,"bloodGlass"));if(has(g,"wick"))b.block+=4
+   b.str+=Number(has(g,"bloodGlass"));if(has(g,"wick"))b.block+=4
  }
  b.block+=b.bloodShield
 }
@@ -1133,10 +1302,20 @@ function damage(target,amt){
  if(target.windup)target.windup=Math.max(0,target.windup-amt+absorbed);
  target.hp=Math.max(0,target.hp-amt+absorbed)
 }
+const isSpike=id=>id==="spike"||id==="spike+";
+const retained=(b,id)=>Cards[id].retain||isSpike(id)&&b.splitFire>0;
+function checkLamp(b){
+ if(b.lamp&&!b.lit&&b.block>=10){
+   b.lit=true;
+   createSpike(b,1)
+ }
+}
 function createSpike(b,count){
  for(let i=0;i<count;i++){
-   if(b.hand.length===10)b.discard.push("spike");
+   b.made++;b.block+=b.forge;
+   if(b.hand.length>=10)b.discard.push("spike");
    else{movesFor(b.hand).push({forge:true});b.hand.push("spike")}
+   checkLamp(b)
  }
 }
 function exhaust(g,id){
@@ -1145,15 +1324,15 @@ function exhaust(g,id){
  const card=Cards[id];
  b.energy+=card.onBurnEnergy||0;b.thorn+=card.onBurnThorn||0;
  if(card.onBurnDraw)draw(b,card.onBurnDraw);
- b.block+=b.forge;
- if(b.embers)b.foes.forEach(f=>damage(f,b.embers));
+ if(isSpike(id))b.block+=b.spikeWard;
  if(b.spentTurn===1){
    b.str+=b.temper;
    if(has(g,"tinder"))b.block+=3;
    if(has(g,"boneDice"))b.energy++;
    if(has(g,"tongs"))draw(b,1)
  }
- if(b.scavenge&&b.spentTurn<=2)draw(b,b.scavenge)
+ if(b.scavenge&&b.spentTurn<=2)draw(b,b.scavenge);
+ checkLamp(b)
 }
 function removeHand(b,i){
 
@@ -1176,7 +1355,7 @@ function finish(g){
    g.phase=g.a===20&&!g.second?"duel":"won";return true
  }
  const hp=g.hp;
- heal(g,(has(g,"lamp")?6:0)+(has(g,"feather")&&g.hp<g.max/2?6:0));
+ heal(g,(has(g,"feather")&&g.hp<g.max/2?6:0));
  const healed=g.hp-hp;
  let gold=(g.bounty||0)+(boss?Math.round(rand(95,105)*(g.a>=13?.75:1)):elite?rand(25,35):rand(10,20))+(has(g,"coin")?12:0);
  g.bounty=0;
@@ -1215,8 +1394,9 @@ function nextAct(g,i){
  heal(g,Math.ceil((g.max-g.hp)*(g.a>=5?.75:1)));
  g.act++;g.fights=0;g.bag=null;g.lastPack=null;g.unknown={fight:10,shop:3,chest:2};g.phase="map";g.path=[];g.map=makeMap(g.a);g.b=null;g.room=null;g.lastElite=null
 }
-const targeted=c=>!c.all&&!!(c.hit||c.poison||c.weak||c.vul||c.mark);
-const persistentEffects=["str","dex","mist","armor","thorn","ward","energy","echo","watch","reserve","focus","temper","forge","carry","scavenge","bloodRage","bloodShield","quiver","serrate","spite","march","drum","embers","memory","venom","drizzle","phaseGuard","stencil","phaseVigor","archive","twilight","insight"];
+const hitsAll=(c,b)=>c.all||(isSpike(c.id)&&b?.embers>0);
+const targeted=(c,b)=>!hitsAll(c,b)&&(c.hit!=null||!!(c.clash||c.poison||c.weak||c.vul||c.mark));
+const persistentEffects=["splitFire","ironPulse","breakWard","spikeHeat","spikeWard","spikeHeal","attackWard","roar","str","dex","mist","armor","thorn","ward","energy","echo","watch","reserve","focus","temper","forge","carry","scavenge","bloodRage","bloodShield","quiver","serrate","spite","march","drum","embers","memory","venom","drizzle","phaseGuard","stencil","phaseVigor","archive","twilight","insight"];
 function onKill(b,alive){
  if(b.spool&&alive>b.foes.filter(f=>f.hp>0).length){b.spool=false;b.energy++;draw(b,1)}
 }
@@ -1224,15 +1404,22 @@ function onKill(b,alive){
 // A choice is a transaction. No discard trigger may change the next selection.
 function chooseHand(g,i){
  const b=g.b;
- if(g.phase!=="battle"||!b.choice||!b.hand[i])return false;
+ if(g.phase!=="battle"||!b.choice)return false;
  const choice=b.choice;
+ if(choice.kind==="recover"){
+   if(!Number.isInteger(i)||i<0||i>=choice.limit||!b.discard[i])return false;
+   b.draw.push(b.discard.splice(i,1)[0]);b.choice=null;
+   return true
+ }
+ if(!b.hand[i])return false;
  (choice.pending??=[]).push(removeHand(b,i));
  if(--choice.left>0&&b.hand.length)return true;
  b.choice=null;
  const alive=b.foes.filter(f=>f.hp>0).length;
  if(choice.kind==="burn"){
    for(const id of choice.pending)exhaust(g,id);
-   if(choice.refill)draw(b,choice.pending.length)
+   if(choice.refill)draw(b,choice.pending.length);
+   if(choice.afterDraw)draw(b,choice.afterDraw)
  }else{
    // All chosen cards enter the discard pile together, including on a reshuffle.
    b.discard.push(...choice.pending);
@@ -1250,16 +1437,17 @@ function chooseHand(g,i){
      gainVigor(g,c.onTossVigor)
    }
  }
- onKill(b,alive);finish(g);return true
+ checkLamp(b);onKill(b,alive);finish(g);return true
 }
 function cardCost(c,b,index){
  if(b?.gifts?.[index])return 0;
+ if(c.xCost)return b?.energy||0;
  return c.freeIf&&b?.[c.freeIf]>0?0:c.cost
 }
 // Dry-run the same combat code on a clone. No draw, reward roll, save or RNG.
 function forecast(g,slot,j){
  const b=g.b,c=Cards[b?.hand[slot]],enemy=b?.foes[j];
- if(!c||!enemy||enemy.hp<=0||b.choice||!c.hit)return null;
+ if(!c||!enemy||enemy.hp<=0||b.choice||c.hit==null)return null;
  const copy={...g,b:structuredClone(b)},sim=copy.b,parts=[];
  sim.preview=true;
  if(!play(copy,slot,j,(index,lost,hp,shield,raw,absorbed)=>{
@@ -1271,7 +1459,8 @@ function forecast(g,slot,j){
 function play(g,i,j,onHit){
  const b=g.b,c=Cards[b?.hand[i]];
  if(g.phase!=="battle"||!c||b.choice||c.curse||cardCost(c,b,i)>b.energy||g.hp<=(c.pay||0)||has(g,"pact2")&&b.used>=6)return false;
- if(targeted(c)&&!(b.foes[j]?.hp>0))return false;
+ if(targeted(c,b)&&!(b.foes[j]?.hp>0))return false;
+ const x=b.energy+(c.xPlus||0),area=hitsAll(c,b);
  const alive=b.foes.filter(f=>f.hp>0).length;
  const n=timesFor(c,b),previous=b.last,flow=b.flow>0;
  const extraDraw=(b.spentTurn?c.burnDraw||0:0)+(b.lost?c.lossDraw||0:0)+(b.attacks?c.comboDraw||0:0)+(previous==="攻击"?c.attackDraw||0:0)+(b.foes[j]?.mark?c.perMarkDraw||0:0);
@@ -1280,7 +1469,18 @@ function play(g,i,j,onHit){
    const amount=cardBlock(c,b,b.foes[j]);
    b.block+=amount;
  }
+ if(c.clash){b.str+=x;b.foes[j].vul+=x}
+ const toBurn=[];
+ if(c.purgeGuard)for(let k=b.hand.length-1;k>=0;k--)if(Cards[b.hand[k]].type!=="攻击")toBurn.unshift(removeHand(b,k));
  if(c.spikes)createSpike(b,c.spikes);
+ if(c.scorch){
+   if(b.hand.length>=10)b.discard.push("burn");
+   else{movesFor(b.hand).push({deal:true});b.hand.push("burn")}
+ }
+ if(c.inkBlots&&!b.preview)for(let k=0;k<c.inkBlots;k++)b.draw.splice(rand(0,b.draw.length),0,"scar");
+ if(c.randomBurn&&b.hand.length&&!b.preview)exhaust(g,removeHand(b,rand(0,b.hand.length-1)));
+ for(const id of toBurn){exhaust(g,id);b.block+=cardBlock({block:c.purgeGuard},b)}
+ checkLamp(b);
  if(c.type==="技能"){
    if(++b.skills===1)b.block+=b.watch+2*Number(has(g,"palm"));
    if(previous==="攻击")b.vigor+=b.phaseVigor;
@@ -1295,10 +1495,10 @@ function play(g,i,j,onHit){
    if(c.type==="技能"&&b.turn>1)f.str+=f.rage;
    if(f.overheat===b.used)b.discard.push("burn");
    if(f.clock&&++f.ticks>=f.clock){f.ticks=0;f.str+=2}
-   if(!c.all&&k!==j)return;
-   if(c.hit)for(let h=0;h<n&&f.hp>0;h++){
+   if(!area&&k!==j)return;
+   if(c.hit!=null)for(let h=0;h<n&&f.hp>0;h++){
      const before=f.hp,shield=f.block,raw=cardHit(c,b,f);
-     damage(f,raw);f.shellReady=false;f.hitsTaken=(f.hitsTaken||0)+1;
+     damage(f,raw);if(c.drain)heal(g,before-f.hp);f.shellReady=false;f.hitsTaken=(f.hitsTaken||0)+1;
      if(f.mark)f.mark--;
      f.poison+=b.venom+(c.venomPerHit||0);
      onHit?.(k,before-f.hp,f.hp,f.block,raw,shield-f.block)
@@ -1310,39 +1510,44 @@ function play(g,i,j,onHit){
    if(c.tickPoison){f.hp=Math.max(0,f.hp-f.poison);f.windup=Math.max(0,f.windup-f.poison)}
  });
  let bonus=0;
- if(c.hit){
-   b.attacks++;
-   b.vigor=0;gainVigor(g,c.after);
+ if(c.hit!=null){
+   b.attacks++;b.block+=b.attackWard;
+   if(n)b.vigor=0;gainVigor(g,c.after);
    if(n>1){
-     if(b.glass){b.vigor+=4;b.glass=false}
+     if(b.glass){b.vigor+=3;b.glass=false}
      if(++b.multis===1)bonus+=b.reserve
    }
-   if(b.attacks===1){b.vigor+=b.echo;if(has(g,"moon"))b.block+=3}
+   if(b.attacks===1){b.vigor+=b.echo;if(has(g,"moon"))b.block+=2}
    if(!b.firstStrike&&has(g,"hookEye")){bonus+=2;b.firstStrike=true}
    if(b.attacks===2){b.energy+=b.march;if(has(g,"clapper"))b.vigor+=2}
    if(previous==="技能")b.block+=b.phaseGuard;
-   if(c.id.startsWith("spike")){b.spikesPlayed++;if(++b.spikeCount%3===0&&has(g,"brass"))b.str++}
+   if(isSpike(c.id)){if(b.spikeHeal)heal(g,b.spikeHeal);b.spikesPlayed++;if(++b.spikeCount%3===0&&has(g,"brass"))b.str++}
    if(b.attacks===3){if(has(g,"knot"))b.block+=4;if(has(g,"compass2"))b.str++}
  }
  for(const f of b.foes)if(f.hp>0){
    if(f.chorus&&c.type==="技能"&&b.skills===2)f.block+=f.chorus;
    if(f.scribe&&previous===c.type)f.block+=f.scribe
  }
- if(c.pay)loseLife(g,c.pay);
+ if(c.pay)loseLife(g,c.pay,true);
  if(c.retaliate)b.retaliate+=c.retaliate;
  for(const k of persistentEffects)if(c[k])b[k]+=c[k];
  if(b.used===4&&has(g,"stormglass"))b.energy++;
  if(c.power){
    if(!b.powers.length&&has(g,"harp"))b.energy++;
-   if(has(g,"blackPearl")){bonus++;b.block+=5}
+   if(has(g,"blackPearl")){bonus++;b.block+=3}
  }
  b.last=c.type;
  draw(b,(c.draw||0)+bonus+extraDraw+Number(has(g,"eye")&&b.used===3));
+ checkLamp(b);
  if(c.power)b.powers.push(c.id);
+ const recoverable=b.discard.length;
  if(c.exhaust)exhaust(g,c.id);else (c.power?b.out:b.discard).push(c.id);
  onKill(b,alive);
- if(!b.preview&&!finish(g)&&(c.burn||c.toss)&&b.hand.length){
-   b.choice={kind:c.burn?"burn":"toss",left:Math.min(c.burn||c.toss,b.hand.length),name:c.name}
+ if(!b.preview&&!finish(g)){
+   if(c.recover&&recoverable)b.choice={kind:"recover",limit:recoverable,name:c.name};
+   else if((c.burn||c.toss)&&b.hand.length){
+     b.choice={kind:c.burn?"burn":"toss",left:Math.min(c.burn||c.toss,b.hand.length),name:c.name,afterDraw:c.afterBurnDraw||0}
+   }else if(c.afterBurnDraw)draw(b,c.afterBurnDraw)
  }
  return true
 }
@@ -1381,10 +1586,10 @@ function drink(g,i,j){
  if(p==="draw")draw(b,3);
  if(p==="toxic")b.foes[j].poison+=8;
  if(p==="burst")damage(b.foes[j],20);
- if(p==="clear"){bad.forEach(k=>b[k]=0);b.ward++}
+ if(p==="clear")bad.forEach(k=>b[k]=0);
  if(p==="smoke")b.foes.forEach(f=>f.weak+=3);
  if(p==="crack")b.foes.forEach(f=>f.vul+=3);
- finish(g);return true
+ checkLamp(b);finish(g);return true
 }
 // The renderer replays snapshots. Saving the completed turn is atomic even on reload.
 function endTurn(g,emit=()=>{}){
@@ -1392,7 +1597,9 @@ function endTurn(g,emit=()=>{}){
  const b=g.b;
  const added={weak:0,vul:0,frail:0};
  let tide=0;
+ const saved=[];
  for(const id of b.hand){
+   if(retained(b,id)){saved.push(id);continue}
    if(id==="shiver")b.block=Math.max(0,b.block-4);
    if(id==="undertow")tide+=5;
    if(id==="lateBell")for(const f of b.foes)if(f.hp>0)f.str++;
@@ -1401,16 +1608,16 @@ function endTurn(g,emit=()=>{}){
      const k=id==="rustDebt"?"frail":"weak";
      if(b.ward)b.ward--;else{b[k]+=2;added[k]+=2}
    }
-   if(id==="scar"||id==="daze"){b.out.push(id);b.spent++;b.block+=b.forge;continue}
+   if(id==="scar"||id==="daze"){b.out.push(id);b.spent++;continue}
    if(id==="burn"){
      const hit=Math.max(0,2-b.block);b.block=Math.max(0,b.block-2);loseLife(g,hit);emit("scorch",-1,hit)
    }
    b.discard.push(id)
  }
- b.hand=[];b.energy=0;
+ b.hand=saved;b.energy=0;
  if(finish(g))return;
  // Clear every expired shield before an ally can supply a new one.
- const vulnerable=b.vul;
+ const planned=b.foes.map(f=>intent(b,f));
  for(const f of b.foes)f.block=tide;
  emit("begin");
  for(const [i,f] of b.foes.entries()){
@@ -1420,7 +1627,7 @@ function endTurn(g,emit=()=>{}){
      f.hp-=amount;f.windup=Math.max(0,f.windup-amount);emit("poison",i,amount);
      if(!f.hp)continue
    }
-   const m=intent({vul:vulnerable,turn:b.turn,used:b.used},f,true);
+   const m=planned[i];
    let breached=false;
    f.windup=0;
    if(m.atk)for(let h=0;h<(m.times||1);h++){
@@ -1428,7 +1635,7 @@ function endTurn(g,emit=()=>{}){
      b.block-=absorbed;loseLife(g,m.damage-absorbed);
      if(m.damage>absorbed)breached=true;
      if(b.thorn+b.retaliate)damage(f,b.thorn+b.retaliate);
-     b.block+=b.spite;
+     b.block+=b.spite;checkLamp(b);
      emit("strike",i,m.damage-absorbed,absorbed,h);
      if(g.hp<=0||f.hp<=0)break
    }
@@ -1444,9 +1651,11 @@ function endTurn(g,emit=()=>{}){
    }
    if(m.windup){f.windup=m.windup;actions.push("蓄力 "+m.windup)}
    if(m.cover){
-     const ally=b.foes.find(other=>other!==f&&other.hp>0)||f;
+     const ally=b.foes.filter(other=>other!==f&&other.hp>0).sort((a,z)=>a.hp/a.max-z.hp/z.max)[0]??f;
      ally.block+=m.cover;actions.push("守护"+ally.name+" +"+m.cover)
    }
+   if(m.cleanse){f.cleansed=true;f.mark=f.poison=0;actions.push("净化")}
+   if(m.rally){f.sang=true;for(const a of b.foes)if(a.hp>0)a.str+=m.rally;actions.push("全队力量 +"+m.rally)}
    if(m.block){f.block+=m.block;actions.push("格挡 +"+m.block)}
    if(m.str){f.str+=m.str;actions.push("力量 +"+m.str)}
    for(let k of bad)if(m[k]){
@@ -1473,4 +1682,4 @@ function endTurn(g,emit=()=>{}){
  }
  startTurn(g)
 }
-if(typeof module!=="undefined")module.exports={tales,burdens,forecast,eventAct,brewTypes,potionChoices,claimReward,cardCost,monsters,regionName,bossPlan,currentBoss,bossPools,takeHandMoves,pools,chooseHand,timesFor,updateBattle,rewardCards,rollRank,odds,events,heroes,relicRank,makeShop,statuses,addCard,newRun,makeMap,enter,canEnter,Cards,play,endTurn,intent,drink,heal,gain,chooseEvent,rooms,relics,levels,slots,price,removalPrice,modify,camp,buy,cardHit,cardBlock,takeCard,nextAct,battleStart,potions,offer,has,upgradable,removable};
+if(typeof module!=="undefined")module.exports={retained,targeted,hitsAll,tales,burdens,forecast,eventAct,brewTypes,potionChoices,claimReward,cardCost,monsters,regionName,bossPlan,currentBoss,bossPools,takeHandMoves,pools,chooseHand,timesFor,updateBattle,rewardCards,rollRank,odds,events,heroes,relicRank,makeShop,statuses,addCard,newRun,makeMap,enter,canEnter,Cards,play,endTurn,intent,drink,heal,gain,chooseEvent,rooms,relics,levels,slots,price,removalPrice,modify,camp,buy,cardHit,cardBlock,takeCard,nextAct,battleStart,potions,offer,has,upgradable,removable};

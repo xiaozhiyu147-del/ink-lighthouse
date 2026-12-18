@@ -6,7 +6,7 @@ function traverse(a,seedStart,hero='keeper'){
  try{
  const r=newRun(a,hero);
  const star=hero==='stargazer';
- const order=star?'flare dawn lumen dusk veil cascade wind aim atlas adder deluge fog meteor prism orbit misty link paired deep cap dark mist trace chart night echo venomArrow bite pest corona axis pearl ice moon ivy squall silk swirl chisel promise skimmer comet craneWing web needles fall clock flick diadem pin steep post':'rage bell drum iron parry foundry bastion coal quiver poker keep rampart redEdge shrapnel vise siege banner backlash turbine skewer ironHeart grudge toothed anvil chopper grip openGuard quake char wall thorn hotBlood brawl rush twin gate charge lash barbs brace lifeline scarlet twinEdge blast battering crossGuard storm breach follow fault salve';
+ const order=star?'flare dawn lumen dusk veil cascade wind aim atlas adder deluge fog meteor prism orbit misty link paired deep cap dark mist trace chart night echo venomArrow bite pest corona axis pearl ice moon ivy squall silk swirl chisel promise skimmer comet craneWing web needles fall clock flick diadem pin steep post':'foundry poker bell iron parry toothed goad rivets coal drum quiver bastion rage keep rampart redEdge shrapnel vise siege banner backlash turbine skewer ironHeart grudge anvil chopper grip openGuard quake char wall thorn hotBlood brawl rush twin gate charge lash barbs brace lifeline scarlet twinEdge blast battering crossGuard storm breach follow fault salve';
  const priority=order.split(" ");
  for(const id of priority)if(!Cards[id]||Cards[id].who!==hero)throw Error(id);
  const score=id=>{let n=priority.indexOf(id.replace('+',''));return (n<0?60:n)-(id.endsWith('+')?7:0)};
@@ -17,6 +17,7 @@ function traverse(a,seedStart,hero='keeper'){
   while(r.phase==='battle'){
    if(++steps>450)throw Error("long battle");
    if(b.choice){
+     if(b.choice.kind==='recover'){if(!chooseHand(r,0))throw Error('recover');continue}
      const scores=b.hand.map(id=>Cards[id].curse?50:b.choice.kind==="toss"&&(Cards[id].onTossDraw||Cards[id].onTossVigor||Cards[id].onTossEnergy||Cards[id].onTossBlock||Cards[id].onTossPoison||Cards[id].onTossMark)?65:id==="cut"?44:id==="guard"?40:score(id)/2);
      if(!chooseHand(r,scores.indexOf(Math.max(...scores))))throw Error("unresolved choice");
      continue
@@ -30,13 +31,15 @@ function traverse(a,seedStart,hero='keeper'){
    const scores=b.hand.map((id,slot)=>{
     const c=Cards[id];
     if(c.curse||r.hp<=(c.pay||0)||cardCost(c,b,slot)>b.energy||has(r,"pact2")&&b.used>=6)return -1;
-    const atk=c.hit?Array.from({length:timesFor(c,b)},(_,h)=>cardHit(c,b,{...f,shellReady:h===0&&f.shellReady,mark:Math.max(0,f.mark-h)})).reduce((x,y)=>x+y,0):0;
+    const atk=c.hit!=null?Array.from({length:timesFor(c,b)},(_,h)=>cardHit(c,b,{...f,shellReady:h===0&&f.shellReady,mark:Math.max(0,f.mark-h)})).reduce((x,y)=>x+y,0):0;
     if(atk>=f.hp+f.block)return 150-cardCost(c,b,slot);
     if(c.power)return 34;
-    if(!c.cost&&!c.hit)return 50;
+    if(!star&&c.spikeHeal&&r.hp<r.max&&b.hand.some(k=>Cards[k].spikes||k.startsWith("spike")))return 90;
+    if(!star&&c.block&&b.block<10&&b.block+c.block>=10&&b.lamp&&!b.lit)return 22;
+    if(!c.cost&&c.hit==null&&!c.xCost)return 50;
     const guard=c.block?cardBlock(c,b,f):0;
     const vigor=(c.vigor||0)*(multi&&b.energy>cardCost(c,b,slot)?4:2.5);
-    return (vigor+(c.mark||0)*2+(c.heal&&r.hp<r.max-5?16:0)+(c.str||0)*10+(c.retaliate||0)*1.1-(c.pay||0)*2+(c.spikes||0)*5+atk*(c.all?alive.length:1)+(c.vul&&!f.vul?15:0)+(c.weak&&!f.weak?7:0)+(c.draw||0)*2+(c.poison||0)*2.5+Math.max(0,Math.min(guard,incoming))*1.75)/Math.max(.35,cardCost(c,b,slot))
+    return (vigor+(c.mark||0)*2+(c.heal&&r.hp<r.max-5?16:0)+(c.str||0)*10+(c.retaliate||0)*1.1-(c.pay||0)*2+(c.spikes||0)*(3+b.serrate+b.embers+b.spikeHeat)+(c.clash?b.energy*4:0)+atk*(c.all?alive.length:1)+(c.vul&&!f.vul?15:0)+(c.weak&&!f.weak?7:0)+(c.draw||0)*2+(c.poison||0)*2.5+Math.max(0,Math.min(guard,incoming))*1.75)/Math.max(.35,cardCost(c,b,slot))
    });
    const value=Math.max(...scores);
    if(value>0){if(!play(r,scores.indexOf(value),j))throw Error("unplayable")}

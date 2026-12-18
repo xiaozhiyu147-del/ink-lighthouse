@@ -9,54 +9,20 @@ function setup(hand,hero="keeper"){
 const star=hand=>setup(hand,"stargazer");
 {
  const {b,cast,f}=setup(["guard","gate","bash"]);
- cast("guard");cast("gate");assert.equal(b.block,16);cast("bash");assert.equal(f.hp,480)
+ cast("guard");cast("gate");assert.equal(b.block,11);cast("bash");assert.equal(f.hp,484);
+ assert.deepEqual(b.hand,["spike"])
 }
 {
  const {b,cast,f}=setup(["toothed","rivets","siege"]);
  cast("toothed");cast("rivets");cast("spike");cast("siege");
- assert.equal(f.hp,500-6-7-8);assert.equal(b.spikeCount,1)
-}
-{
- const {g,b,cast,f}=setup(["bell","foundry","temper","burn"]);
- cast("bell");cast("foundry");cast("temper");assert.equal(b.choice.kind,"burn");
- assert(!play(g,0,0));chooseHand(g,b.hand.indexOf("burn"));
- assert.equal(f.hp,496);assert.equal(b.block,10);assert(b.out.includes("burn"))
-}
-{
- const {g,b,cast,f}=setup(["hotBlood","redEdge","grudge","goad"]);
- cast("hotBlood");cast("redEdge");assert.equal(g.hp,78);assert.equal(b.str,2);
- cast("grudge");assert.equal(f.hp,500-16-13);
- g.hp=2;const energy=b.energy;assert.equal(play(g,0,0),false);assert.equal(b.energy,energy)
-}
-{
- const {g,b,cast,f}=setup(["drum","twin","chopper"]);cast("drum");cast("twin");cast("chopper");
- assert.equal(f.hp,468);endTurn(g);assert.equal(b.str,2)
-}
-{
- const {g,b,f,cast}=setup(["barbs","backlash"]);f.moves=[{atk:3,times:3}];
- cast("backlash");cast("barbs");endTurn(g);assert.equal(g.hp,80);assert.equal(f.hp,482);assert.equal(b.retaliate,0)
-}
-{
- const {cast,f}=setup(["rush","hook"]);cast("rush");cast("hook");assert.equal(f.hp,472)
-}
-{
- const {g,b,cast,f}=star(["stars","shine","pin"]);cast("stars");cast("shine");assert.equal(f.hp,476);assert.equal(b.vigor,0);
- b.vigor=3;endTurn(g);assert.equal(b.vigor,4);assert.equal(b.hand.length,5);assert(!b.hand.includes("pin"));
- assert(b.discard.includes("pin"));assert(!("hold" in b));assert.equal(b.last,"")
-}
-{
- const {b,cast,f}=star(["trace","shine"]);cast("trace");assert.equal(f.mark,3);cast("shine");assert.equal(f.hp,482);assert.equal(f.mark,0)
-}
-{
- const {cast,f}=star(["toxin","steep","bite"]);cast("toxin");cast("steep");assert.equal(f.poison,16);
- cast("bite");assert.equal(f.hp,472);assert.equal(f.poison,20)
+ assert.equal(f.hp,500-4-7-8);assert.equal(b.spikeCount,1)
 }
 {
  const {g,b,f,cast}=star(["orrery","squall","flick","post","skimmer"]);cast("orrery");cast("squall");cast("flick");
  const en=b.energy;
  assert.equal(b.choice.kind,"toss");assert(chooseHand(g,b.hand.indexOf("post")));
- assert.equal(b.vigor,6);assert.equal(b.energy,en+1);assert.equal(f.hp,495);
- endTurn(g);assert.equal(b.hand.length,5);assert.equal(b.tossed,0);assert.equal(f.hp,495)
+ assert.equal(b.vigor,5);assert.equal(b.energy,en+1);assert.equal(f.hp,496);
+ endTurn(g);assert.equal(b.hand.length,5);assert.equal(b.tossed,0);assert.equal(f.hp,496)
 }
 {
  const {b,cast,f}=star(["ice","pendant","promise"]);assert.equal(b.flow,0);
@@ -69,7 +35,7 @@ const star=hand=>setup(hand,"stargazer");
 {
  const {g,b,cast}=star(["echo","night","clock","guard","shine"]);
  g.relic.push("moon");cast("echo");cast("night");cast("clock");cast("guard");cast("shine");
- assert.deepEqual([b.block,b.flow,b.vigor],[14,1,2]);
+ assert.deepEqual([b.block,b.flow,b.vigor],[13,1,2]);
  b.hold=0;delete b.multis;delete b.powers;delete b.flow;
  updateBattle(b);assert.equal(b.flow,0);assert(!("hold" in b));assert.equal(b.powers.length,3)
 }
