@@ -566,3 +566,13 @@ body .sprite.painted:is(.horde0,.horde1,.horde2,.horde3){clip-path:inset(1.4% 1.
 header .location button+button{color:#251712}
 header .bottle svg{filter:drop-shadow(0 0 1.5px #ecd6aa)}
 .intent span{color:#ff9979}
+
+
+@media(max-aspect-ratio:1/1){
+ body[data-phase] #world{background-size:242dvh 201%;background-position-x:calc(50% + 60.5dvh)}
+ body[data-phase=battle] #world{background-size:195dvh 201%;background-position-x:calc(50% + 48.75dvh)}
+ body[data-phase=cover] #world,body:is([data-zone="3"],[data-zone="1"][data-land="1"],[data-zone="2"][data-land="1"]):not([data-phase=battle]) #world{background-position-x:calc(50% - 60.5dvh)}
+ body[data-phase=battle]:is([data-zone="3"],[data-zone="1"][data-land="1"],[data-zone="2"][data-land="1"]) #world{background-position-x:calc(50% - 48.75dvh)}
+}
+
+.outcast0{background-image:url("assets/outcast0.webp")}.outcast1{background-image:url("assets/outcast1.webp")}

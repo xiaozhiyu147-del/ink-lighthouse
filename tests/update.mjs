@@ -41,7 +41,24 @@ if(!await js("typeof render==='function'"))throw Error(await js("location.href+'
 
 
 await js("prefs.sound=false;prefs.fast=true;modal='';g={a:0,phase:'cover',hero:'stargazer'};render()");
-await shot("图鉴入口");await click('.indexLinks [data-act=archive]');
+await shot("图鉴入口");
+const coverage=await js(`(()=>{
+ const labels=new Map(),missing=[];
+ for(let act=1;act<=3;act++)for(let slot=0;slot<3;slot++){
+   let r=newRun(0);r.act=act;r.bossPlan=[slot,slot,slot,3];r.fights=1;
+   for(const room of ['fight','elite','boss']){
+     r.room=room;
+     for(let k=0;k<(room==='fight'?12:room==='boss'&&act===3?4:3);k++)for(const f of monsters(r,k)){
+       const key=monsterSprite(f);
+       if(key===sprite(0)||key===sprite(9))missing.push(f.name);
+       labels.set(f.name,key)
+     }
+   }
+ }
+ return [missing,labels.size,new Set(labels.values()).size]
+})()`);
+assert.deepEqual(coverage[0],[]);assert.equal(coverage[1],coverage[2]);console.log('Distinct enemy illustrations',coverage[1]);
+await click('.indexLinks [data-act=archive]');
 const check=async(n)=>assert.equal(await js("document.querySelectorAll('.archiveList article:not([hidden])').length"),n);
 await check(79);await shot("全部遗物");
 await js("document.querySelector('#findItem').value='铜指套';searchBook()");await check(1);
