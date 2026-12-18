@@ -5,10 +5,10 @@ button{font:inherit;color:inherit;cursor:pointer;background:none;border:none;pad
 button:disabled{cursor:default}button:enabled:hover{filter:brightness(1.06);color:#a12e16}
 svg{width:1.43em;height:1.43em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round;vertical-align:middle;flex:none}
 #world,#world:after,main,#room,#modal,#fx,.field,.cover{position:absolute;inset:0;pointer-events:none}
-#world{background:url("assets/land.png") center/100% 100%;bottom:29%;top:6%}
+#world{background:url("assets/land.webp") center/100% 100%;bottom:29%;top:6%}
 #world:after{content:"";top:91%;background:linear-gradient(transparent,#f7edce)}
-body[data-zone="2"] #world{background-image:url("assets/tide.png")}
-body[data-zone="3"] #world{background-image:url("assets/kiln.png")}
+body[data-zone="2"] #world{background-image:url("assets/tide.webp")}
+body[data-zone="3"] #world{background-image:url("assets/kiln.webp")}
 body:not([data-phase="battle"]) #world{inset:0}
 body:not([data-phase="battle"]) #world:after{display:none}
 body[data-phase="cover"] header,body[data-phase="cover"] #relics{display:none}
@@ -36,7 +36,7 @@ main button,.actor,.cover>*{pointer-events:auto}
 .shadow{position:absolute;bottom:0;left:9%;width:82%;height:7%;border-radius:48%;background:#4f33194d;transform:rotate(-2deg)}
 .figure{position:absolute;inset:0;animation:breathe 3s ease-in-out infinite;transform-origin:center bottom}
 .sprite{display:block;position:absolute;left:50%;transform:translateX(-50%);bottom:-4%;background-repeat:no-repeat}
-.sheet0{background-image:url("assets/pals.png")}.sheet1{background-image:url("assets/pack.png")}.sheet2{background-image:url("assets/crown.png")}
+.sheet0{background-image:url("assets/pals.webp")}.sheet1{background-image:url("assets/pack.webp")}.sheet2{background-image:url("assets/crown.webp")}
 .a1 .sprite{bottom:-6%}.a3 .sprite,.a5 .sprite{bottom:-5%}.a2 .figure,.a4 .figure{animation:fly 3s ease-in-out infinite}
 @keyframes breathe{50%{transform:translateY(-1.6%) rotate(1.1deg)}}
 @keyframes fly{50%{transform:translateY(-7%)}}
@@ -65,7 +65,7 @@ main button,.actor,.cover>*{pointer-events:auto}
 .name{inset:1% 1% auto 1%;height:16%;border-radius:.24em .4em 0 0;border-bottom:.13em solid;background:var(--tone);font:900 1.2em var(--pen);padding-left:.5em}
 .plus .name{color:#06432d}
 .cost{z-index:1;top:-5%;left:-7%;width:1.61em;aspect-ratio:1;border:.11em solid var(--line);border-radius:50% 46% 52% 45%;background:#ffdb57;font:bold 1.57em Georgia;transform:rotate(-5deg);box-shadow:1px 2px #322515}
-.drawing{display:inline-block;width:1em;aspect-ratio:1;background-image:url("assets/inkcards.png");background-size:400% 400%;mix-blend-mode:multiply}
+.drawing{display:inline-block;width:1em;aspect-ratio:1;background-image:url("assets/inkcards.webp");background-size:400% 400%;mix-blend-mode:multiply}
 .card .drawing{position:absolute;left:22%;width:56%;top:18%}
 .type{top:57%;left:50%;transform:translateX(-50%);font:900 .86em var(--pen);white-space:nowrap;border:1.6px solid var(--line);border-radius:1em;background:var(--tone);padding:.13em .66em}
 .text{inset:66% 7% 5%;font-size:.96em;line-height:1.35}.text.dense{font-size:.86em}.text b{font:bold 1.25em Georgia}
@@ -186,7 +186,7 @@ body:not([data-phase="battle"]) #relics{left:.28%;top:7.6%;font-size:min(1vw,1.8
 @media(max-aspect-ratio:1/1){.hand{bottom:7.3%}}
 
 
-.astro{background-image:url("assets/stargazer.png");height:100%;bottom:-5%}
+.astro{background-image:url("assets/stargazer.webp");height:100%;bottom:-5%}
 .astro.idle{width:80%;background-size:274% 110%;background-position:0 60%}
 .astro.casting{width:140%;background-size:159% 110%;background-position:100% 60%}
 .starbolt{position:absolute;color:#ffce2e;line-height:1;font-size:clamp(26px,4vw,75px);-webkit-text-stroke:2px #2d2453;text-shadow:0 0 .23em #ffe379,0 0 .5em #ffaf1c;margin:-.5em}
@@ -213,17 +213,17 @@ body:not([data-phase="battle"]) #relics{left:.28%;top:7.6%;font-size:min(1vw,1.8
  .cover .title{top:3%}.cover .title h1{font-size:min(15vw,10vh)}
 }
 @media(max-height:600px) and (orientation:landscape){.cover .entry{overflow:auto;max-height:92vh;width:37vw}}
-.meadow{background-image:url("assets/meadow.png")}
-.salt{background-image:url("assets/salt.png")}
-.vault{background-image:url("assets/vault.png")}
+.meadow{background-image:url("assets/meadow.webp")}
+.salt{background-image:url("assets/salt.webp")}
+.vault{background-image:url("assets/vault.webp")}
 .mark.windup,.mark.overheat{background:#ffbd73}
 .a11 .figure,.a19 .figure,.a20 .figure,.a23 .figure{animation:fly 3s ease-in-out infinite}
 .card .drawing:not(svg){clip-path:inset(3% 6% 3% 2% round 10%);background-repeat:no-repeat}
 .card .text{text-wrap:balance}
-.coast{background-image:url("assets/drifters.png")}
-.clockwork{background-image:url("assets/gears.png")}
-.forgeArt{background-image:url("assets/forge.png")}
-.starArt{background-image:url("assets/cosmos.png")}
+.coast{background-image:url("assets/drifters.webp")}
+.clockwork{background-image:url("assets/gears.webp")}
+.forgeArt{background-image:url("assets/forge.webp")}
+.starArt{background-image:url("assets/cosmos.webp")}
 .card.rank0{--tone:#ced1c8}.card.rank1{--tone:#8fcaea}.card.rank2{--tone:#ffcf56}
 .card.rank2:after{content:"✦";position:absolute;right:.26em;top:.08em;font-size:1.26em}
 .rank3 .type{background:#f5e4bd}.type{padding:.13em .52em;font-size:.83em}
@@ -279,12 +279,12 @@ body[data-phase=battle] .figure .sprite{filter:drop-shadow(0 1px 1px #fff3d5) dr
 .sequence{display:flex;flex-wrap:wrap;gap:.5em;margin:.65em 0}
 .sequence span{background:#f6e6be;border-radius:10px 7px 9px 5px;padding:.25em .6em;font-size:.94em}
 .sequence i{display:inline-block;margin-right:.45em;font:bold .94em Georgia;color:#8f381b}
-@media(max-aspect-ratio:1/1){.indexes{justify-content:center}.species{grid-template-columns:23% 1fr;gap:.5em}.species h3{font-size:1.25em}.bestiary article{padding:.75em}.sequence span{font-size:.84em}}.deckArt0{background-image:url("assets/bloodink.png")}
-.deckArt1{background-image:url("assets/oakink.png")}
-.deckArt2{background-image:url("assets/coalink.png")}
-.deckArt3{background-image:url("assets/mistink.png")}
-.deckArt4{background-image:url("assets/jadeink.png")}
-.deckArt5{background-image:url("assets/skyink.png")}
+@media(max-aspect-ratio:1/1){.indexes{justify-content:center}.species{grid-template-columns:23% 1fr;gap:.5em}.species h3{font-size:1.25em}.bestiary article{padding:.75em}.sequence span{font-size:.84em}}.deckArt0{background-image:url("assets/bloodink.webp")}
+.deckArt1{background-image:url("assets/oakink.webp")}
+.deckArt2{background-image:url("assets/coalink.webp")}
+.deckArt3{background-image:url("assets/mistink.webp")}
+.deckArt4{background-image:url("assets/jadeink.webp")}
+.deckArt5{background-image:url("assets/skyink.webp")}
 .catalog{width:min(87vw,1390px)}
 .catalog .libraryTabs,.catalog .lanes{display:flex;flex-wrap:wrap;justify-content:center;gap:.46em;margin:.9em auto}
 .catalog .btn{margin:0;font-size:.97em;padding:.4em 1em}
@@ -324,16 +324,16 @@ body[data-phase=battle] .figure .sprite{filter:drop-shadow(0 1px 1px #fff3d5) dr
 }
 @media(prefers-reduced-motion:reduce){.riseCharm{animation:none}}
 
-.wardenInk{background-image:url("assets/wardenInk.png")}
-.regentInk{background-image:url("assets/regentInk.png")}
-.wheatFolk{background-image:url("assets/wheatFolk.png")}
-.groveFolk{background-image:url("assets/groveFolk.png")}
-.deckFolk{background-image:url("assets/deckFolk.png")}
-.reefFolk{background-image:url("assets/reefFolk.png")}
-body[data-zone="1"][data-land="1"] #world{background-image:url("assets/ryeLand.png")}
-body[data-zone="1"][data-land="2"] #world{background-image:url("assets/groveLand.png")}
-body[data-zone="2"][data-land="1"] #world{background-image:url("assets/deckLand.png")}
-body[data-zone="2"][data-land="2"] #world{background-image:url("assets/reefLand.png")}
+.wardenInk{background-image:url("assets/wardenInk.webp")}
+.regentInk{background-image:url("assets/regentInk.webp")}
+.wheatFolk{background-image:url("assets/wheatFolk.webp")}
+.groveFolk{background-image:url("assets/groveFolk.webp")}
+.deckFolk{background-image:url("assets/deckFolk.webp")}
+.reefFolk{background-image:url("assets/reefFolk.webp")}
+body[data-zone="1"][data-land="1"] #world{background-image:url("assets/ryeLand.webp")}
+body[data-zone="1"][data-land="2"] #world{background-image:url("assets/groveLand.webp")}
+body[data-zone="2"][data-land="1"] #world{background-image:url("assets/deckLand.webp")}
+body[data-zone="2"][data-land="2"] #world{background-image:url("assets/reefLand.webp")}
 .a27 .figure,.a35 .figure,.a33 .figure,.a37 .figure,.a41 .figure{animation:fly 3.3s ease-in-out infinite}
 .bossIcon{display:block;height:auto;width:min(13vw,19vh);margin:0 auto 1.3vh}
 .bossDetails{display:flex;align-items:center;justify-content:center;gap:.65em;flex-wrap:wrap}
@@ -413,15 +413,15 @@ body[data-zone="2"][data-land="2"] #world{background-image:url("assets/reefLand.
  .selectHand .choiceBonus{padding:.12em .34em;white-space:normal;width:96%;font-size:1.13em}
 }
 
-.deckArt6{background-image:url("assets/glyphA.png")}.deckArt7{background-image:url("assets/glyphB.png")}
-.folk0{background-image:url("assets/folk0.png")}
-.folk1{background-image:url("assets/folk1.png")}
-.folk2{background-image:url("assets/folk2.png")}
-.folk3{background-image:url("assets/folk3.png")}
-.folk4{background-image:url("assets/folk4.png")}
-.folk5{background-image:url("assets/folk5.png")}
-.folk6{background-image:url("assets/folk6.png")}
-.nightmare1{background-image:url("assets/horror1.png")}.nightmare2{background-image:url("assets/horror2.png")}
+.deckArt6{background-image:url("assets/glyphA.webp")}.deckArt7{background-image:url("assets/glyphB.webp")}
+.folk0{background-image:url("assets/folk0.webp")}
+.folk1{background-image:url("assets/folk1.webp")}
+.folk2{background-image:url("assets/folk2.webp")}
+.folk3{background-image:url("assets/folk3.webp")}
+.folk4{background-image:url("assets/folk4.webp")}
+.folk5{background-image:url("assets/folk5.webp")}
+.folk6{background-image:url("assets/folk6.webp")}
+.nightmare1{background-image:url("assets/horror1.webp")}.nightmare2{background-image:url("assets/horror2.webp")}
 .sprite.folk{width:99%;height:99%;bottom:-1%;background-size:400% 400%;clip-path:inset(.5%)}
 .sprite.nightmare1,.sprite.nightmare2{bottom:-1%}
 .beastSwing{position:absolute;left:2%;bottom:9%;width:46%;aspect-ratio:1;background-size:400% 400%;animation:fling .24s ease-out both;filter:drop-shadow(2px 2px 2px #ef9f55)}

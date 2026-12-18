@@ -705,10 +705,22 @@ function impactFx(index,lost,absorbed=0){
  if(lost)burst(x,y,"ink",12);
  if(lost&&absorbed)pop(index,"破盾","#234e81")
 }
-function flyOut(i,kind,lag=0){
- const el=$('.hand .card[data-i="'+i+'"]');if(!el)return;
- const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
- el.style.visibility="hidden";if(reduced())return;
+function flyOut(i,kind,lag=0,queuedId){
+ let el,r;
+ if(queuedId){
+   if(reduced())return;
+   const tray=$(".pickHand");if(!tray)return;
+   const origin=center(tray),w=Math.min(78,innerWidth*.11);
+   r={left:origin.x-w/2,top:origin.y-w*.7,width:w,height:w*1.4};
+   const template=document.createElement("template");
+   template.innerHTML=card(queuedId,i).trim();
+   el=template.content.firstElementChild
+ }else{
+   el=$('.hand .card[data-i="'+i+'"]');if(!el)return;
+   r=el.getBoundingClientRect();
+   el.style.visibility="hidden";if(reduced())return
+ }
+ const x=r.left+r.width/2,y=r.top+r.height/2;
  const dest=center($(kind==="charge"?"#unit-1 .figure":kind==="queue"?".pickHand":".discard svg"));
  const ghost=el.cloneNode(true);ghost.className=ghost.className.replace(/\b(dealt|chosen|linked)\b/g,"");
  ghost.removeAttribute("data-act");ghost.removeAttribute("data-card");ghost.setAttribute("aria-hidden","true");ghost.inert=true;
@@ -928,7 +940,9 @@ function use(i,j){
    return perform(()=>{
      const done=chooseHand(g,i);
      if(done){
-       flyOut(i,b.choice?"queue":kind==="burn"?"ash":"discard");
+       const out=kind==="burn"?"ash":"discard";
+       if(!b.choice)batch.slice(0,-1).forEach((id,n)=>flyOut(n,out,n*55*speed(),id));
+       flyOut(i,b.choice?"queue":out,b.choice?0:(batch.length-1)*55*speed());
        if(!b.choice&&reward)toast(reward);
      }
      return done
